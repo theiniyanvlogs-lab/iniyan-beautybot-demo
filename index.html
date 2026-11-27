@@ -30,6 +30,11 @@ h1{font: bold clamp(42px,5vw,66px)/1.02 Georgia,serif;color:var(--plum);margin:2
 .chat-head strong{display:block;font-size:15px}.chat-head small{display:block;margin-top:4px;color:#f6e8ef;font-size:11px}
 .chat-body{padding:18px 15px 12px;max-height:72vh;overflow:auto}
 .welcome{background:var(--pink);padding:14px 15px;border-radius:14px 14px 14px 4px;font-size:13px;line-height:1.6;margin:0 0 16px;max-width:88%}
+.question-box{display:flex;gap:8px;margin:12px 0 8px}.question-box .search{flex:1;min-width:0;width:auto}
+.suggestions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.chat-message{max-width:94%;padding:11px 13px;border-radius:13px;margin:9px 0;font-size:12px;line-height:1.55;white-space:pre-line}
+.chat-message.user{margin-left:auto;background:var(--plum);color:white;border-bottom-right-radius:4px}
+.chat-message.bot{margin-right:auto;background:var(--pink);color:#382b33;border-bottom-left-radius:4px}
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
 .chip{border:1px solid #e8bfd0;color:var(--plum);background:#fff;border-radius:20px;padding:8px 11px;font-size:11px;cursor:pointer}
 .chip.active,.chip:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
@@ -86,8 +91,16 @@ h1{font: bold clamp(42px,5vw,66px)/1.02 Georgia,serif;color:var(--plum);margin:2
       <div><strong>Beauty Assistant</strong><small>● Online · Ready to help</small></div>
     </div>
     <div class="chat-body">
-      <div class="welcome" id="welcome">Hello! Welcome to BeautyBot 🌸<br>Choose a service category below to explore photos and prices.</div>
-
+      <div class="welcome" id="welcome">Hello! Welcome to BeautyBot 🌸<br>I'm your beauty assistant. Ask me about services, prices, budget, working hours or appointments. Browse the catalogue below too.</div>
+      <div id="conversation" aria-live="polite"></div>
+      <div class="question-box"><input class="search" id="questionInput" type="text" placeholder="Ask: eyebrow price, nail cutting, budget ₹200..." onkeydown="if(event.key==='Enter') sendQuestion()" style="margin:0"><button class="primary" type="button" onclick="sendQuestion()" style="width:auto;margin:0;padding:10px 16px">Send</button></div>
+      <div class="suggestions">
+        <button class="chip" onclick="quickQuestion('Show me all services')">All services</button>
+        <button class="chip" onclick="quickQuestion('I want eyebrow threading')">Eyebrow</button>
+        <button class="chip" onclick="quickQuestion('How much is nail cutting?')">Nail cutting</button>
+        <button class="chip" onclick="quickQuestion('My budget is ₹200')">Budget ₹200</button>
+        <button class="chip" onclick="quickQuestion('How can I book an appointment?')">Booking</button>
+      </div>
       <div class="toolbar" id="categoryBar"></div>
       <div class="catalog-title" id="catalogTitle">Explore Our Services</div>
       <p class="subtext" id="catalogSubtitle">Select a category to see service photos and confirmed prices</p>
@@ -158,6 +171,86 @@ let selectedService = null;
 let tamil = false;
 
 function money(n){return "₹"+Number(n).toLocaleString("en-IN");}
+
+
+const faq = {
+  greeting:"Hello! 🌸 Welcome to BeautyBot by Iniyan AI Creatives. I'm your beauty assistant. I can help you explore services, check listed prices, find services within your budget and request an appointment. What would you like to know?",
+  thanks:"You're welcome! 🌸 Would you like to explore another service or request an appointment?",
+  services:"We offer Hair Care, Threading & Face Grooming, Skin Care & Facials, Waxing, Nail Care, Makeup & Bridal, and Massage & Relaxation. I've displayed the full catalogue below. Choose a category or search for a service.",
+  booking:"To request an appointment, tap Book on a service card. Enter your name, mobile number, date and time slot, then tap Send Booking on WhatsApp. WhatsApp opens with a prepared message; you must press Send. The owner will confirm availability.",
+  timings:"Working hours: Monday–Saturday, 9:00 AM–8:00 PM; Sunday, 10:00 AM–2:00 PM. Time slots are available every 30 minutes within these hours. A selected slot is only a request until the owner confirms it.",
+  location:"The parlour's address and map link have not been added to this demo. Please contact the owner for the exact location.",
+  payment:"Payment methods and advance-payment rules have not been configured in this demo. Please confirm payment details directly with the parlour.",
+  offers:"No current offer has been added to this demo catalogue. Please ask the parlour owner about active offers and combo packages.",
+  cancel:"Cancellation, rescheduling and refund policies have not been configured. Please contact the parlour owner before changing or cancelling an appointment.",
+  confirm:"Your appointment is not automatically confirmed when you send the WhatsApp message. The parlour owner must reply and confirm the date and time.",
+  fallback:"I can help with services, prices, budget suggestions, working hours and appointment requests. Try “eyebrow price”, “nail cutting”, “haircut”, “show all services” or “book appointment”."
+};
+
+function addChatMessage(text,type="bot"){
+  const area=document.getElementById("conversation");
+  const msg=document.createElement("div");
+  msg.className="chat-message "+type;
+  msg.textContent=text;
+  area.appendChild(msg);
+  msg.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function quickQuestion(text){
+  document.getElementById("questionInput").value=text;
+  sendQuestion();
+}
+function showCategoryFor(category){
+  activeCategory=category;
+  renderCategories();
+  renderCatalog();
+}
+function sendQuestion(){
+  const input=document.getElementById("questionInput");
+  const raw=input.value.trim();
+  if(!raw)return;
+  input.value="";
+  addChatMessage(raw,"user");
+  const q=raw.toLowerCase().replace(/[.,!?]/g," ");
+  const amount=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|(\d{2,6})\s*(?:rs|rupees?)/i);
+  const isBudget=amount && /(budget|within|under|below|less than|பட்ஜெட்)/i.test(q);
+  let answer="";
+  const service=services.find(s=>{
+    const words=s.name.toLowerCase().split(/[\s/&–-]+/).filter(w=>w.length>2);
+    return q.includes(s.name.toLowerCase()) || words.some(w=>q.includes(w) && /(price|cost|how much|want|need|book|rate|விலை|எவ்வளவு|வேண்டும்)/i.test(q));
+  });
+
+  if(isBudget){
+    const budget=Number(amount[1]||amount[2]);
+    const matches=services.filter(s=>s.price<=budget);
+    answer=matches.length
+      ?`Services within your ${money(budget)} budget:\n\n${matches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}\n\nChoose Book on a service card below to request an appointment.`
+      :`I couldn't find a listed service at or below ${money(budget)}. Browse the full catalogue or try another budget.`;
+    showCategoryFor("All Services");
+  } else if(service){
+    showCategoryFor(service.category);
+    answer=`${service.name} is listed at ${money(service.price)}.\n\nI've opened the ${service.category} catalogue below. Tap Book on this service card to choose your appointment date and time.`;
+    setTimeout(()=>{const card=[...document.querySelectorAll(".service-card")].find(c=>c.textContent.includes(service.name));if(card)card.scrollIntoView({behavior:"smooth",block:"center"});},100);
+  } else if(/^(hi|hello|hey|வணக்கம்|ஹலோ)\b/.test(q)) answer=faq.greeting;
+  else if(/thank|thanks|நன்றி/.test(q)) answer=faq.thanks;
+  else if(/all services|show.*services|services|catalog|catalogue|சேவைகள்|அனைத்து சேவை/.test(q)){showCategoryFor("All Services");answer=faq.services;}
+  else if(/hair|haircut|hair cut|முடி|ஹேர்/.test(q)){showCategoryFor("Hair Care");answer="Hair Care catalogue is shown below: basic haircut, fringe/front cut, U cut/straight cut, layer/feather cut and hair spa. Ask for a specific price or tap Book.";}
+  else if(/eyebrow|thread|புருவம்|த்ரெடிங்/.test(q)){showCategoryFor("Threading & Face Grooming");answer="Threading & Face Grooming: Eyebrow Threading ₹50, Upper Lip Threading ₹40 and Full Face Threading ₹150. The catalogue is shown below.";}
+  else if(/nail|manicure|pedicure|நகம்|நக வெட்ட/.test(q)){showCategoryFor("Nail Care, Manicure & Pedicure");answer="Nail Care: Nail Cutting & Filing ₹150, Nail Polish ₹150, Basic Manicure ₹500 and Basic Pedicure ₹800. The catalogue is shown below.";}
+  else if(/facial|skin|clean.?up|சருமம்|ஃபேஷியல்/.test(q)){showCategoryFor("Skin Care & Facials");answer="Skin Care: Basic Clean-up ₹600, Fruit Facial ₹850, Basic Facial ₹699, Herbal Facial ₹1,100 and Gold Facial ₹2,299. The catalogue is shown below.";}
+  else if(/wax/.test(q)){showCategoryFor("Waxing");answer="Waxing: Underarm ₹200, Half Arms ₹300, Full Arms ₹450 and Full Legs ₹650. The catalogue is shown below.";}
+  else if(/bridal|makeup|saree|மணப்பெண்|மேக்கப்/.test(q)){showCategoryFor("Makeup & Bridal");answer="Makeup & Bridal: Party Makeup ₹3,500, HD Makeup ₹12,000, Bridal Makeup ₹15,000 and Saree Draping ₹700. The catalogue is shown below.";}
+  else if(/massage|relax|மசாஜ்/.test(q)){showCategoryFor("Massage & Relaxation");answer="Massage & Relaxation: Head Massage ₹500 and Foot Massage ₹200. The catalogue is shown below.";}
+  else if(/book|appointment|slot|முன்பதிவு/.test(q)){answer=faq.booking;showCategoryFor("All Services");}
+  else if(/time|timing|hours|open|close|வேலை நேரம்|திறந்திருக்கும்/.test(q))answer=faq.timings;
+  else if(/where|location|address|map|எங்கே|முகவரி/.test(q))answer=faq.location;
+  else if(/pay|payment|cash|upi|card|advance|கட்டணம்|பணம்/.test(q))answer=faq.payment;
+  else if(/offer|discount|combo|சலுகை/.test(q))answer=faq.offers;
+  else if(/cancel|reschedule|refund|ரத்து|மாற்ற/.test(q))answer=faq.cancel;
+  else if(/confirm|confirmed|is it booked|booking done|உறுதியா/.test(q))answer=faq.confirm;
+  else if(/price|cost|rate|விலை|எவ்வளவு/.test(q)){showCategoryFor("All Services");answer="Here is the full listed price catalogue. Search for a service name or choose a category. Tell me your budget and I can filter services within it.";}
+  else answer=faq.fallback;
+  setTimeout(()=>addChatMessage(answer,"bot"),180);
+}
 
 function renderCategories(){
   const bar=document.getElementById("categoryBar");
@@ -270,8 +363,11 @@ function toggleLanguage(){
     ?"அழகு சேவைகள், விலைப்பட்டியல் மற்றும் உங்களுக்கு ஏற்ற நேரத்தைத் தேர்ந்தெடுத்து முன்பதிவு கோரிக்கையை அனுப்புங்கள்."
     :"Explore beauty services, view the confirmed price list and choose an appointment date and time with our beauty assistant.";
   document.getElementById("welcome").innerHTML=tamil
-    ?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸<br>புகைப்படங்கள் மற்றும் விலைகளைப் பார்க்க சேவைப் பிரிவைத் தேர்ந்தெடுக்கவும்."
-    :"Hello! Welcome to BeautyBot 🌸<br>Choose a service category below to explore photos and prices.";
+    ?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸<br>நான் உங்கள் அழகு உதவியாளர். சேவைகள், விலை, பட்ஜெட், வேலை நேரம் அல்லது முன்பதிவு பற்றி கேளுங்கள்."
+    :"Hello! Welcome to BeautyBot 🌸<br>I'm your beauty assistant. Ask me about services, prices, budget, working hours or appointments.";
+  document.getElementById("questionInput").placeholder=tamil
+    ?"புருவம் விலை, நக வெட்டுதல், பட்ஜெட் ₹200 என்று கேளுங்கள்..."
+    :"Ask: eyebrow price, nail cutting, budget ₹200...";
   document.getElementById("searchBox").placeholder=tamil?"புருவம், நக வெட்டுதல், ஹேர்கட் தேடுங்கள்...":"Search eyebrow, nail cutting, haircut...";
 }
 
