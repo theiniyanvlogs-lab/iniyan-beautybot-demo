@@ -44,6 +44,15 @@ main{max-width:1180px;margin:0 auto;padding:42px 24px 60px}
 .send{width:42px;height:42px;border:0;border-radius:50%;background:var(--plum);color:white;font-size:18px}
 .hint{font-size:11px;color:var(--muted);padding:0 15px 12px;background:#fff}
 .price-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:7px}
+
+.booking-panel{background:#fff8fa}
+.booking-service{font-size:13px;font-weight:700;color:var(--plum);margin:0 0 10px}
+.booking-form{display:grid;grid-template-columns:1fr;gap:7px}
+.booking-form label{font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}
+.booking-form input,.booking-form select{width:100%;min-width:0;border:1px solid #ead5de;border-radius:10px;padding:10px 11px;background:#fff;color:var(--ink);font:13px Arial,sans-serif}
+.booking-form input:focus,.booking-form select:focus{outline:1px solid var(--rose);border-color:var(--rose)}
+.booking-send{margin-top:5px;padding:11px;font-size:12px}
+
 @media(max-width:850px){main{padding:30px 18px 45px}.hero{grid-template-columns:1fr;gap:25px}.chat{justify-self:center;max-width:650px}.hero-copy{text-align:center}.hero-copy p{margin-left:auto;margin-right:auto}.hero-pills{justify-content:center}}
 @media(max-width:520px){header{height:66px;padding:0 17px}.brand{font-size:24px}main{padding:25px 12px 35px}.hero h1{font-size:43px}.chat-body{height:62vh;min-height:390px;padding:12px 10px}.item-card img{height:92px}.item-info{padding:8px}.item-name{font-size:11px}.catalogue{padding:8px}.quick-actions{padding:9px;gap:6px}.quick-actions button{font-size:10px;padding:7px 9px}}
 </style>
@@ -59,7 +68,7 @@ main{max-width:1180px;margin:0 auto;padding:42px 24px 60px}
   <div class="hero-copy">
     <div class="eyebrow">THE BEAUTY EXPERIENCE</div>
     <h1 id="heroTitle">Your Beauty.<br>Your Confidence.</h1>
-    <p id="heroText">Explore beauty services, view photos and sample Chennai prices, and enquire about an appointment with our beauty assistant.</p>
+    <p id="heroText">Explore services, view the confirmed price list and choose an appointment date and time with our beauty assistant.</p>
     <div class="hero-pills">
       <span class="pill">✦ Hair Care</span><span class="pill">✦ Skin Care</span>
       <span class="pill">✦ Bridal Beauty</span><span class="pill">✦ Easy Booking</span>
@@ -99,7 +108,20 @@ Choose a category below to view service photos and prices.</div>
 <script>
 /* Add the parlour's WhatsApp number with country code, digits only.
    Example: 919876543210. Keep blank to run the demo without WhatsApp booking. */
-const OWNER_WHATSAPP = "";
+const OWNER_WHATSAPP = ""; // Add owner WhatsApp number: country code + number, digits only
+
+// Parlour working hours (local Chennai time). Edit these to match the parlour.
+// 0 = Sunday, 1 = Monday ... 6 = Saturday. Slots are generated every 30 minutes.
+const WORKING_HOURS = {
+  0: { open: "10:00", close: "14:00" }, // Sunday
+  1: { open: "09:00", close: "20:00" },
+  2: { open: "09:00", close: "20:00" },
+  3: { open: "09:00", close: "20:00" },
+  4: { open: "09:00", close: "20:00" },
+  5: { open: "09:00", close: "20:00" },
+  6: { open: "09:00", close: "20:00" }
+};
+const SLOT_INTERVAL_MINUTES = 30;
 
 let tamil = false;
 
@@ -173,15 +195,15 @@ function addCatalogue(title, items) {
     const price=document.createElement("div"); price.className="item-price";
     price.textContent=money(service[2]);
     const btn=document.createElement("button"); btn.className="enquire";
-    btn.textContent=tamil?"விசாரிக்க":"Enquire";
+    btn.textContent=tamil?"நேரம் தேர்வு":"Book Appointment";
     btn.onclick=()=>bookService(category,service);
     info.append(name,price,btn); card.append(img,info); grid.appendChild(card);
   });
   wrap.appendChild(grid);
   const note=document.createElement("div");note.className="price-note";
   note.textContent=tamil
-   ?"இவை சென்னைக்கான மாதிரி விலைகள் மட்டுமே. ஒவ்வொரு பார்லரின் உண்மையான விலையையும் உறுதிப்படுத்தவும்."
-   :"Indicative Chennai demo prices only. Actual parlour prices may vary; please confirm before booking.";
+   ?"காட்டப்பட்டுள்ளவை பார்லரின் பட்டியலிடப்பட்ட விலைகள். முன்பதிவுக்கு தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்."
+   :"Prices shown are the parlour's listed prices. Select a date and time to request your appointment.";
   wrap.appendChild(note);
   chatBody().appendChild(wrap);
   chatBody().scrollTop=chatBody().scrollHeight;
@@ -207,23 +229,91 @@ function showPriceInfo() {
     const lines=c.items.map(s=>(tamil?s[1]:s[0])+" — "+money(s[2])).join("\n");
     addMessage("✦ "+(tamil?c.ta:c.name)+"\n"+lines,"bot");
   });
-  addMessage(tamil?"இவை மாதிரி விலைகள். பார்லரில் உறுதிப்படுத்தவும்.":"These are indicative demo prices. Please confirm the final price with the parlour.","bot");
+  addMessage(tamil?"இவை பட்டியலிடப்பட்ட விலைகள். சேவையைத் தேர்ந்தெடுத்து முன்பதிவு செய்யவும்.":"These are the listed prices. Choose a service to select your appointment date and time.","bot");
 }
 function showBookingInfo() {
-  addMessage(tamil?"முன்பதிவு":"Booking","user");
+  addMessage(tamil?"முன்பதிவு":"Book an appointment","user");
   addMessage(tamil
-    ?"சேவை அட்டை ஒன்றில் உள்ள 'விசாரிக்க' பொத்தானை அழுத்தி WhatsApp மூலம் முன்பதிவு விவரங்களை அனுப்பலாம். பார்லர் நேரத்தை உறுதிப்படுத்தும்."
-    :"Tap Enquire on a service card to send your preferred service to the parlour on WhatsApp. The parlour must confirm availability; this is an enquiry, not a confirmed booking.","bot");
+    ?"சேவை அட்டையில் 'நேரம் தேர்வு' என்பதை அழுத்தவும். தேதி மற்றும் வேலை நேரத்திற்குள் உள்ள நேரத்தைத் தேர்ந்தெடுத்து WhatsApp மூலம் முன்பதிவு கோரிக்கையை அனுப்பலாம்."
+    :"Choose a service card and tap Book Appointment. Select a date and an available time slot within working hours, then send the appointment request to the parlour on WhatsApp.","bot");
+  addMessage(tamil
+    ?"குறிப்பு: WhatsApp-ல் Send அழுத்திய பிறகு பார்லர் உங்கள் நேரத்தை உறுதிப்படுத்தும்."
+    :"Your appointment is not confirmed until the parlour replies and confirms the selected slot.","bot");
+}
+function localDateString(date=new Date()) {
+  const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,"0"), d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+function timeLabel(value) {
+  const [h,m]=value.split(":").map(Number);
+  const suffix=h>=12?"PM":"AM"; const hour=h%12||12;
+  return `${hour}:${String(m).padStart(2,"0")} ${suffix}`;
+}
+function getSlots(dateValue) {
+  if(!dateValue)return [];
+  const day=new Date(dateValue+"T12:00:00").getDay();
+  const hours=WORKING_HOURS[day];
+  if(!hours)return [];
+  const [oh,om]=hours.open.split(":").map(Number);
+  const [ch,cm]=hours.close.split(":").map(Number);
+  const start=oh*60+om, close=ch*60+cm, slots=[];
+  const isToday=dateValue===localDateString();
+  const now=new Date();
+  const currentMinutes=now.getHours()*60+now.getMinutes();
+  for(let t=start;t+SLOT_INTERVAL_MINUTES<=close;t+=SLOT_INTERVAL_MINUTES){
+    if(isToday && t<=currentMinutes) continue;
+    slots.push(`${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`);
+  }
+  return slots;
 }
 function bookService(category,service) {
-  const message=`Hello, I would like to enquire about ${service[0]} (${category}). Listed demo price: ${money(service[2])}. Please confirm the final price and available appointment slots.`;
-  if(!OWNER_WHATSAPP){
-    addMessage(tamil
-      ?"டெமோ: WhatsApp முன்பதிவை இயக்க, OWNER_WHATSAPP பகுதியில் பார்லரின் எண்ணை நாட்டுக் குறியீட்டுடன் சேர்க்கவும்."
-      :"Demo mode: Add the parlour's WhatsApp number with country code in OWNER_WHATSAPP near the top of this file to enable booking enquiries.","bot");
-    return;
+  addMessage((tamil?"முன்பதிவு: ":"Book appointment: ")+ (tamil?service[1]:service[0])+" — "+money(service[2]),"user");
+  const panel=document.createElement("div");
+  panel.className="catalogue booking-panel";
+  const heading=document.createElement("div"); heading.className="catalogue-title";
+  heading.textContent=tamil?"📅 முன்பதிவு விவரங்கள்":"📅 Appointment details";
+  const detail=document.createElement("div"); detail.className="booking-service";
+  detail.textContent=(tamil?service[1]:service[0])+" · "+money(service[2]);
+  const form=document.createElement("div"); form.className="booking-form";
+  const nameLabel=document.createElement("label"); nameLabel.textContent=tamil?"உங்கள் பெயர்":"Your name";
+  const name=document.createElement("input"); name.type="text"; name.placeholder=tamil?"பெயரை உள்ளிடவும்":"Enter your name"; name.maxLength=60;
+  const phoneLabel=document.createElement("label"); phoneLabel.textContent=tamil?"மொபைல் எண்":"Mobile number";
+  const phone=document.createElement("input"); phone.type="tel"; phone.placeholder=tamil?"மொபைல் எண்":"Mobile number"; phone.maxLength=15;
+  const dateLabel=document.createElement("label"); dateLabel.textContent=tamil?"தேதி":"Appointment date";
+  const date=document.createElement("input"); date.type="date"; date.min=localDateString(); date.value=localDateString();
+  const slotLabel=document.createElement("label"); slotLabel.textContent=tamil?"நேரத்தைத் தேர்ந்தெடுக்கவும்":"Select a time slot";
+  const slot=document.createElement("select");
+  const send=document.createElement("button"); send.type="button"; send.className="enquire booking-send";
+  send.textContent=tamil?"WhatsApp மூலம் முன்பதிவு அனுப்பு":"Send Booking on WhatsApp";
+  const availability=document.createElement("div"); availability.className="price-note";
+  function refreshSlots(){
+    slot.innerHTML="";
+    const slots=getSlots(date.value);
+    if(!slots.length){
+      const opt=document.createElement("option"); opt.value=""; opt.textContent=tamil?"நேரங்கள் இல்லை":"No time slots available"; slot.appendChild(opt); slot.disabled=true;
+      availability.textContent=tamil?"வேலை நேரம் இல்லாத நாள் அல்லது கடந்த நேரம். வேறு தேதியைத் தேர்ந்தெடுக்கவும்.":"The parlour is closed or all today's slots have passed. Please choose another date.";
+      return;
+    }
+    slot.disabled=false;
+    const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=tamil?"நேரத்தைத் தேர்ந்தெடுக்கவும்":"Choose a time"; slot.appendChild(placeholder);
+    slots.forEach(value=>{const opt=document.createElement("option");opt.value=value;opt.textContent=timeLabel(value);slot.appendChild(opt);});
+    availability.textContent=tamil?"வேலை நேரத்திற்குள் 30 நிமிட இடைவெளியில் நேரங்கள் காட்டப்படும்.":"Time slots are shown every 30 minutes within working hours.";
   }
-  window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+encodeURIComponent(message),"_blank","noopener");
+  date.addEventListener("change",refreshSlots);
+  send.addEventListener("click",()=>{
+    if(!name.value.trim()){name.focus();addMessage(tamil?"தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.":"Please enter your name.","bot");return;}
+    if(!date.value||date.value<localDateString()){date.focus();addMessage(tamil?"சரியான தேதியைத் தேர்ந்தெடுக்கவும்.":"Please select a valid appointment date.","bot");return;}
+    if(!slot.value){slot.focus();addMessage(tamil?"தயவுசெய்து நேரத்தைத் தேர்ந்தெடுக்கவும்.":"Please select an appointment time slot.","bot");return;}
+    if(!OWNER_WHATSAPP){addMessage(tamil?"டெமோ அமைப்பு: OWNER_WHATSAPP பகுதியில் உரிமையாளரின் WhatsApp எண்ணை நாட்டுக் குறியீட்டுடன் சேர்க்கவும்.":"Demo setup: Add the owner's WhatsApp number, including country code, in OWNER_WHATSAPP near the top of index.html.","bot");return;}
+    const dateObj=new Date(date.value+"T12:00:00");
+    const prettyDate=dateObj.toLocaleDateString(tamil?"ta-IN":"en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    const message=`Hello, I would like to book an appointment.\nName: ${name.value.trim()}\nMobile: ${phone.value.trim()||"Not provided"}\nService: ${service[0]} (${category})\nPrice: ${money(service[2])}\nDate: ${prettyDate}\nTime: ${timeLabel(slot.value)}\nPlease confirm this appointment slot.`;
+    window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+encodeURIComponent(message),"_blank","noopener");
+    addMessage(tamil?"WhatsApp திறக்கப்படுகிறது. செய்தியைச் சரிபார்த்து Send அழுத்தவும். பார்லர் உறுதிப்படுத்திய பிறகே முன்பதிவு உறுதி.":"WhatsApp is opening with your appointment details. Review the message and press Send. The booking is confirmed only after the parlour replies.","bot");
+  });
+  form.append(nameLabel,name,phoneLabel,phone,dateLabel,date,slotLabel,slot,availability,send);
+  panel.append(heading,detail,form);
+  chatBody().appendChild(panel); refreshSlots(); chatBody().scrollTop=chatBody().scrollHeight;
 }
 function searchCatalogue(query) {
   const q=query.toLowerCase().trim();
@@ -289,8 +379,8 @@ function toggleLanguage() {
   document.getElementById("langBtn").textContent=tamil?"English":"தமிழ்";
   document.getElementById("heroTitle").innerHTML=tamil?"உங்கள் அழகு.<br>உங்கள் நம்பிக்கை.":"Your Beauty.<br>Your Confidence.";
   document.getElementById("heroText").textContent=tamil
-    ?"அழகு சேவைகள், படங்கள் மற்றும் மாதிரி சென்னையின் விலைகளைப் பார்த்து முன்பதிவு விவரங்களை விசாரிக்கலாம்."
-    :"Explore beauty services, view photos and sample Chennai prices, and enquire about an appointment with our beauty assistant.";
+    ?"சேவைகள் மற்றும் விலைப்பட்டியலைப் பார்த்து, தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுத்து முன்பதிவு கோரிக்கையை அனுப்பலாம்."
+    :"Explore services, view the confirmed price list and choose an appointment date and time with our beauty assistant.";
   document.getElementById("welcome").textContent=tamil
     ?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸\nபடங்கள் மற்றும் விலைகளைப் பார்க்க கீழே உள்ள சேவைப் பிரிவைத் தேர்ந்தெடுக்கவும்."
     :"Hello! Welcome to BeautyBot 🌸\nChoose a category below to view service photos and prices.";
