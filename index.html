@@ -3,399 +3,281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#743f5d">
+<meta name="theme-color" content="#7a405f">
 <title>BeautyBot | Iniyan AI Creatives</title>
 <style>
-:root{--plum:#743f5d;--rose:#a66b83;--pink:#fff0f3;--cream:#fffaf7;--gold:#c99b58;--ink:#352832;--muted:#806f79;--line:#f0dce3}
+:root{
+  --plum:#78415f;--plum-dark:#65344f;--rose:#a96b88;--pink:#fff0f3;
+  --cream:#fffaf6;--line:#f0d4df;--muted:#806f79;--gold:#c7954e;
+  --shadow:0 18px 50px rgba(91,45,69,.12)
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:linear-gradient(120deg,#fbe8ed,#fffaf6 58%,#f8eee5);min-height:100vh}
-header{height:76px;background:#fffaf9ed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,22px);position:sticky;top:0;z-index:5}
-.brand{font-family:Georgia,serif;font-size:27px;color:var(--plum)}.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:3px;color:var(--gold);margin-top:2px}
-button{cursor:pointer;font:inherit}.lang{border:1px solid #e8c8d5;background:white;color:var(--plum);border-radius:24px;padding:9px 17px}
-main{max-width:1180px;margin:0 auto;padding:42px 24px 60px}
-.hero{display:grid;grid-template-columns:.9fr 1.1fr;gap:42px;align-items:center}
-.eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px;font-weight:bold}
-.hero h1{font:bold clamp(42px,5.7vw,66px)/1.04 Georgia,serif;color:var(--plum);margin:18px 0}
-.hero p{color:var(--muted);line-height:1.8;max-width:480px}
-.hero-pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
-.pill{border:1px solid var(--line);background:#fff;border-radius:25px;padding:10px 13px;font-size:12px;color:var(--plum)}
-.chat{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 20px 55px #743f5d18;width:100%;max-width:590px;justify-self:end}
-.chat-head{background:linear-gradient(110deg,var(--plum),var(--rose));color:white;padding:16px 19px;display:flex;gap:12px;align-items:center}
-.flower{width:42px;height:42px;border-radius:50%;background:#fff2e9;color:var(--plum);display:grid;place-items:center;font-size:22px;flex:none}
-.chat-head small{display:block;font-size:12px;opacity:.82;margin-top:4px}
-.chat-body{height:min(610px,66vh);min-height:410px;padding:17px 15px;overflow-y:auto;background:#fffdfd;display:flex;flex-direction:column;gap:13px}
-.msg{max-width:94%;padding:12px 14px;border-radius:15px;font-size:13px;line-height:1.55;white-space:pre-line}
-.bot{align-self:flex-start;background:var(--pink);border-bottom-left-radius:4px}
-.user{align-self:flex-end;background:var(--plum);color:white;border-bottom-right-radius:4px;max-width:85%}
-.catalogue{width:100%;max-width:100%;background:#fff8fa;border:1px solid var(--line);border-radius:15px;padding:11px}
-.catalogue-title{font-weight:700;color:var(--plum);font-size:14px;margin:0 0 9px}
-.catalogue-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.item-card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
-.item-card img{display:block;width:100%;height:105px;object-fit:cover;background:#f7e9ee}
-.item-info{padding:9px}
-.item-name{font-weight:700;font-size:12px;line-height:1.35;min-height:31px}
-.item-price{color:var(--plum);font-weight:800;font-size:14px;margin:6px 0}
-.enquire{width:100%;border:0;border-radius:18px;background:var(--plum);color:white;padding:7px 8px;font-size:11px}
-.quick-actions{display:flex;flex-wrap:wrap;gap:7px;padding:10px 13px;border-top:1px solid var(--line);background:#fff}
-.quick-actions button{border:1px solid #e8c8d5;background:white;color:var(--plum);border-radius:20px;padding:8px 11px;font-size:11px}
-.chat-input{display:flex;gap:8px;padding:11px 13px;border-top:1px solid var(--line);background:#fff}
-.chat-input input{flex:1;min-width:0;border:1px solid #ead5de;border-radius:24px;padding:12px 14px;outline:none;font-size:13px}
-.chat-input input:focus{border-color:var(--rose)}
-.send{width:42px;height:42px;border:0;border-radius:50%;background:var(--plum);color:white;font-size:18px}
-.hint{font-size:11px;color:var(--muted);padding:0 15px 12px;background:#fff}
-.price-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:7px}
-
-.booking-panel{background:#fff8fa}
-.booking-service{font-size:13px;font-weight:700;color:var(--plum);margin:0 0 10px}
-.booking-form{display:grid;grid-template-columns:1fr;gap:7px}
-.booking-form label{font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}
-.booking-form input,.booking-form select{width:100%;min-width:0;border:1px solid #ead5de;border-radius:10px;padding:10px 11px;background:#fff;color:var(--ink);font:13px Arial,sans-serif}
-.booking-form input:focus,.booking-form select:focus{outline:1px solid var(--rose);border-color:var(--rose)}
-.booking-send{margin-top:5px;padding:11px;font-size:12px}
-
-@media(max-width:850px){main{padding:30px 18px 45px}.hero{grid-template-columns:1fr;gap:25px}.chat{justify-self:center;max-width:650px}.hero-copy{text-align:center}.hero-copy p{margin-left:auto;margin-right:auto}.hero-pills{justify-content:center}}
-@media(max-width:520px){header{height:66px;padding:0 17px}.brand{font-size:24px}main{padding:25px 12px 35px}.hero h1{font-size:43px}.chat-body{height:62vh;min-height:390px;padding:12px 10px}.item-card img{height:92px}.item-info{padding:8px}.item-name{font-size:11px}.catalogue{padding:8px}.quick-actions{padding:9px;gap:6px}.quick-actions button{font-size:10px;padding:7px 9px}}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#382b33;background:linear-gradient(120deg,#fce9ef 0%,#fffaf6 58%,#f8eee5 100%);min-height:100vh}
+header{height:76px;background:rgba(255,251,250,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,22px);position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.brand{font-family:Georgia,serif;font-size:27px;color:var(--plum);line-height:1}
+.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:3px;color:var(--gold);margin-top:5px}
+.lang{border:1px solid #e8bfd0;background:white;color:var(--plum);border-radius:22px;padding:9px 17px;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:36px 22px 60px;display:grid;grid-template-columns:minmax(270px,.82fr) minmax(560px,1.18fr);gap:42px;align-items:start}
+.hero{padding-top:62px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--gold);font-weight:bold}
+h1{font: bold clamp(42px,5vw,66px)/1.02 Georgia,serif;color:var(--plum);margin:22px 0}
+.hero p{color:#806f79;line-height:1.8;max-width:430px}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}
+.pills span{background:#fff;border:1px solid var(--line);border-radius:24px;padding:11px 14px;color:var(--plum);font-size:12px}
+.chat{background:#fff;border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.chat-head{height:72px;background:linear-gradient(110deg,var(--plum),var(--rose));color:white;display:flex;align-items:center;gap:12px;padding:0 20px}
+.avatar{width:42px;height:42px;border-radius:50%;background:#fff3e8;color:var(--plum);display:grid;place-items:center;font-size:23px}
+.chat-head strong{display:block;font-size:15px}.chat-head small{display:block;margin-top:4px;color:#f6e8ef;font-size:11px}
+.chat-body{padding:18px 15px 12px;max-height:72vh;overflow:auto}
+.welcome{background:var(--pink);padding:14px 15px;border-radius:14px 14px 14px 4px;font-size:13px;line-height:1.6;margin:0 0 16px;max-width:88%}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{border:1px solid #e8bfd0;color:var(--plum);background:#fff;border-radius:20px;padding:8px 11px;font-size:11px;cursor:pointer}
+.chip.active,.chip:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
+.catalog-title{font-family:Georgia,serif;color:var(--plum);font-size:21px;margin:10px 0 5px}
+.subtext{font-size:11px;color:var(--muted);margin:0 0 13px}
+.search{width:100%;border:1px solid var(--line);border-radius:22px;padding:11px 14px;outline:none;margin-bottom:14px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.service-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;min-width:0}
+.service-card img{display:block;width:100%;height:112px;object-fit:cover;background:#f7e8ed}
+.service-info{padding:10px}
+.service-info strong{font-size:12px;display:block;min-height:30px;line-height:1.35}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:8px}
+.price{font-weight:bold;color:var(--plum);font-size:13px}
+.enquire{border:0;background:var(--plum);color:#fff;border-radius:18px;padding:7px 12px;font-size:10px;cursor:pointer}
+.enquire:hover,.primary:hover{background:var(--plum-dark)}
+.note{font-size:10px;color:var(--muted);line-height:1.5;margin:13px 0 5px}
+.booking{border:1px solid var(--line);border-radius:15px;background:#fff9fb;padding:14px;margin-top:16px}
+.booking h3{margin:0 0 12px;color:var(--plum);font-size:14px}
+.selected-service{font-size:12px;color:var(--plum);font-weight:bold;margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10px;color:var(--muted);font-weight:bold}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:12px Arial;background:#fff;color:#382b33}
+.slot-help{font-size:10px;color:var(--muted);margin:10px 0}
+.primary{width:100%;border:0;border-radius:22px;background:var(--plum);color:#fff;padding:12px 15px;cursor:pointer;font-size:12px;margin-top:8px}
+.secondary{border:1px solid var(--line);background:white;color:var(--plum);border-radius:20px;padding:8px 13px;cursor:pointer;font-size:11px;margin-top:8px}
+.footer-note{font-size:10px;color:var(--muted);line-height:1.5;margin:12px 0 2px}
+.hidden{display:none!important}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:22px;padding-top:18px}.hero{padding-top:8px}.hero h1{font-size:48px}.hero p{max-width:650px}.chat-body{max-height:none}}
+@media(max-width:480px){header{height:66px;padding:0 16px}.brand{font-size:24px}main{padding:20px 12px 35px}.hero h1{font-size:43px}.chat{border-radius:18px}.grid{gap:8px}.service-card img{height:96px}.service-info{padding:8px}.service-info strong{font-size:11px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">BeautyBot<small>BY INIYAN AI CREATIVES</small></div>
-  <button class="lang" id="langBtn" onclick="toggleLanguage()">தமிழ்</button>
+  <button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">தமிழ்</button>
 </header>
 
 <main>
-<section class="hero">
-  <div class="hero-copy">
-    <div class="eyebrow">THE BEAUTY EXPERIENCE</div>
+  <section class="hero">
+    <div class="eyebrow" id="heroEyebrow">THE BEAUTY EXPERIENCE</div>
     <h1 id="heroTitle">Your Beauty.<br>Your Confidence.</h1>
-    <p id="heroText">Explore services, view the confirmed price list and choose an appointment date and time with our beauty assistant.</p>
-    <div class="hero-pills">
-      <span class="pill">✦ Hair Care</span><span class="pill">✦ Skin Care</span>
-      <span class="pill">✦ Bridal Beauty</span><span class="pill">✦ Easy Booking</span>
+    <p id="heroText">Explore beauty services, view the confirmed price list and choose an appointment date and time with our beauty assistant.</p>
+    <div class="pills">
+      <span>✦ Hair Care</span><span>✦ Skin Care</span><span>✦ Bridal Beauty</span><span>✦ Easy Booking</span>
     </div>
-  </div>
-
-  <section class="chat" aria-label="BeautyBot chatbot">
-    <div class="chat-head">
-      <div class="flower">✿</div>
-      <div><b>Beauty Assistant</b><small>● Online · Ready to help</small></div>
-    </div>
-    <div class="chat-body" id="chatBody" aria-live="polite">
-      <div class="msg bot" id="welcome">Hello! Welcome to BeautyBot 🌸
-Choose a category below to view service photos and prices.</div>
-    </div>
-    <div class="quick-actions" id="quickActions">
-      <button onclick="showCategory('hair')">Hair Care</button>
-      <button onclick="showCategory('thread')">Threading</button>
-      <button onclick="showCategory('skin')">Skin Care</button>
-      <button onclick="showCategory('wax')">Waxing</button>
-      <button onclick="showCategory('nail')">Nail Care</button>
-      <button onclick="showCategory('bridal')">Bridal</button>
-      <button onclick="showCategory('massage')">Massage</button>
-      <button onclick="showAllServices()">All Services</button>
-      <button onclick="showPriceInfo()">Price List</button>
-      <button onclick="showBookingInfo()">Booking</button>
-    </div>
-    <form class="chat-input" onsubmit="sendMessage(event)">
-      <input id="userInput" type="text" placeholder="Try eyebrow, nail cutting, haircut..." autocomplete="off" aria-label="Type your question">
-      <button class="send" type="submit" aria-label="Send message">➤</button>
-    </form>
-    <div class="hint" id="inputHint">Ask about a service, budget, price or appointment.</div>
   </section>
-</section>
+
+  <section class="chat" aria-label="BeautyBot catalogue and appointment assistant">
+    <div class="chat-head">
+      <div class="avatar">✿</div>
+      <div><strong>Beauty Assistant</strong><small>● Online · Ready to help</small></div>
+    </div>
+    <div class="chat-body">
+      <div class="welcome" id="welcome">Hello! Welcome to BeautyBot 🌸<br>Choose a service category below to explore photos and prices.</div>
+
+      <div class="toolbar" id="categoryBar"></div>
+      <div class="catalog-title" id="catalogTitle">Explore Our Services</div>
+      <p class="subtext" id="catalogSubtitle">Select a category to see service photos and confirmed prices</p>
+      <input class="search" id="searchBox" type="search" placeholder="Search eyebrow, nail cutting, haircut..." oninput="renderCatalog()">
+      <div class="grid" id="catalog"></div>
+      <p class="note">Prices are the listed demo rates for this catalogue. Confirm the selected service and appointment availability with the parlour owner.</p>
+
+      <section class="booking hidden" id="bookingPanel">
+        <h3 id="bookingHeading">📅 Appointment details</h3>
+        <div class="selected-service" id="selectedService">Selected service</div>
+        <div class="form-grid">
+          <div class="field full"><label for="customerName">Your name</label><input id="customerName" type="text" placeholder="Enter your name" autocomplete="name"></div>
+          <div class="field full"><label for="customerPhone">Your mobile number</label><input id="customerPhone" type="tel" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric"></div>
+          <div class="field"><label for="appointmentDate">Appointment date</label><input id="appointmentDate" type="date"></div>
+          <div class="field"><label for="appointmentTime">Available time slot</label><select id="appointmentTime"><option value="">Select date first</option></select></div>
+        </div>
+        <p class="slot-help" id="slotHelp">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM. Slots are shown every 30 minutes.</p>
+        <button class="primary" type="button" onclick="sendBooking()">Send Booking on WhatsApp</button>
+        <button class="secondary" type="button" onclick="closeBooking()">Back to catalogue</button>
+        <p class="footer-note">WhatsApp will open with your appointment details pre-filled. Please press Send in WhatsApp. Your appointment is only confirmed after the parlour owner replies.</p>
+      </section>
+    </div>
+  </section>
 </main>
 
 <script>
-/* Add the parlour's WhatsApp number with country code, digits only.
-   Example: 919876543210. Keep blank to run the demo without WhatsApp booking. */
-const OWNER_WHATSAPP = ""; // Add owner WhatsApp number: country code + number, digits only
+const OWNER_WHATSAPP = "917200893968"; // Iniyan AI Creatives WhatsApp number
 
-// Parlour working hours (local Chennai time). Edit these to match the parlour.
-// 0 = Sunday, 1 = Monday ... 6 = Saturday. Slots are generated every 30 minutes.
-const WORKING_HOURS = {
-  0: { open: "10:00", close: "14:00" }, // Sunday
-  1: { open: "09:00", close: "20:00" },
-  2: { open: "09:00", close: "20:00" },
-  3: { open: "09:00", close: "20:00" },
-  4: { open: "09:00", close: "20:00" },
-  5: { open: "09:00", close: "20:00" },
-  6: { open: "09:00", close: "20:00" }
-};
-const SLOT_INTERVAL_MINUTES = 30;
+const services = [
+  {category:"Hair Care",name:"Haircut – Basic",price:300,img:"https://images.unsplash.com/photo-1560869713-7d0a29430803?w=700"},
+  {category:"Hair Care",name:"Fringe / Front Hair Cut",price:150,img:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700"},
+  {category:"Hair Care",name:"U Cut / Straight Cut",price:350,img:"https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=700"},
+  {category:"Hair Care",name:"Layer / Feather Cut",price:699,img:"https://images.unsplash.com/photo-1562322140-8baeececf3df?w=700"},
+  {category:"Hair Care",name:"Hair Spa",price:1000,img:"https://images.unsplash.com/photo-1519839738826-6f2c2f9f6f9b?w=700"},
 
-let tamil = false;
+  {category:"Threading & Face Grooming",name:"Eyebrow Threading",price:50,img:"https://images.unsplash.com/photo-1583001931096-959e9a1a6223?w=700"},
+  {category:"Threading & Face Grooming",name:"Upper Lip Threading",price:40,img:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=700"},
+  {category:"Threading & Face Grooming",name:"Full Face Threading",price:150,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
 
-const categories = [
- {id:"hair",name:"Hair Care",ta:"முடி பராமரிப்பு",items:[
-  ["Haircut – Basic","அடிப்படை ஹேர்கட்",300,"https://images.unsplash.com/photo-1560869713-7d0a29430803?w=600","haircut hair cut trim"],
-  ["Fringe / Front Hair Cut","முன்பக்க முடி வெட்டுதல்",150,"https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=600","fringe front bangs"],
-  ["U Cut / Straight Cut","U கட் / ஸ்ட்ரெய்ட் கட்",350,"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600","u cut straight cut"],
-  ["Layer / Feather Cut","லேயர் / ஃபெதர் கட்",699,"https://images.unsplash.com/photo-1512316609839-ce289d3aba0a?w=600","layer feather step cut"],
-  ["Hair Spa","ஹேர் ஸ்பா",1000,"https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=600","spa hair treatment"]]},
- {id:"thread",name:"Threading & Face Grooming",ta:"த்ரெடிங் மற்றும் முக அழகு",items:[
-  ["Eyebrow Threading","புருவம் திருத்துதல்",50,"https://images.unsplash.com/photo-1583001809873-a128495da465?w=600","eyebrow brows புருவம்"],
-  ["Upper Lip Threading","மேல் உதடு த்ரெடிங்",40,"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=600","upper lip"],
-  ["Full Face Threading","முழு முக த்ரெடிங்",150,"https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=600","full face threading"]]},
- {id:"skin",name:"Skin Care & Facials",ta:"சரும பராமரிப்பு மற்றும் ஃபேஷியல்",items:[
-  ["Basic Clean-up","அடிப்படை கிளீன் அப்",600,"https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=600","cleanup clean up"],
-  ["Fruit Facial","பழ ஃபேஷியல்",850,"https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=600","fruit facial"],
-  ["Basic Facial","அடிப்படை ஃபேஷியல்",699,"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600","facial"],
-  ["Herbal Facial","மூலிகை ஃபேஷியல்",1100,"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600","herbal facial"],
-  ["Gold Facial","கோல்டு ஃபேஷியல்",2299,"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600","gold facial"]]},
- {id:"wax",name:"Waxing",ta:"வேக்சிங்",items:[
-  ["Underarm Waxing","அக்குள் வேக்சிங்",200,"https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?w=600","underarm wax"],
-  ["Half Arms Waxing","அரை கை வேக்சிங்",300,"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=600","half arms wax"],
-  ["Full Arms Waxing","முழு கை வேக்சிங்",450,"https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=600","full arms wax"],
-  ["Full Legs Waxing","முழு கால் வேக்சிங்",650,"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600","full legs wax"]]},
- {id:"nail",name:"Nail Care, Manicure & Pedicure",ta:"நக பராமரிப்பு, மெனிக்யூர் & பெடிக்யூர்",items:[
-  ["Nail Cutting & Filing","நகம் வெட்டுதல் மற்றும் வடிவமைத்தல்",150,"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=600","nail cutting trim file nails நகம்"],
-  ["Nail Polish","நெயில் பாலிஷ்",150,"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=600","nail polish"],
-  ["Basic Manicure","அடிப்படை மெனிக்யூர்",500,"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=600","manicure"],
-  ["Basic Pedicure","அடிப்படை பெடிக்யூர்",800,"https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=600","pedicure"]]},
- {id:"bridal",name:"Makeup & Bridal",ta:"மேக்கப் மற்றும் மணப்பெண் அலங்காரம்",items:[
-  ["Party Makeup","பார்ட்டி மேக்கப்",3500,"https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=600","party makeup"],
-  ["HD Makeup","HD மேக்கப்",12000,"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600","hd makeup"],
-  ["Bridal Makeup","மணப்பெண் மேக்கப்",15000,"https://images.unsplash.com/photo-1519741497674-611481863552?w=600","bridal wedding makeup"],
-  ["Saree Draping","சேலை கட்டுதல்",700,"https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600","saree draping"]]},
- {id:"massage",name:"Massage & Relaxation",ta:"மசாஜ் மற்றும் ஓய்வு",items:[
-  ["Head Massage","தலை மசாஜ்",500,"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600","head massage"],
-  ["Foot Massage","கால் மசாஜ்",200,"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600","foot massage"]]}
+  {category:"Skin Care & Facials",name:"Basic Clean-up",price:600,img:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=700"},
+  {category:"Skin Care & Facials",name:"Fruit Facial",price:850,img:"https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=700"},
+  {category:"Skin Care & Facials",name:"Basic Facial",price:699,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
+  {category:"Skin Care & Facials",name:"Herbal Facial",price:1100,img:"https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=700"},
+  {category:"Skin Care & Facials",name:"Gold Facial",price:2299,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
+
+  {category:"Waxing",name:"Underarm Waxing",price:200,img:"https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?w=700"},
+  {category:"Waxing",name:"Half Arms Waxing",price:300,img:"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=700"},
+  {category:"Waxing",name:"Full Arms Waxing",price:450,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
+  {category:"Waxing",name:"Full Legs Waxing",price:650,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
+
+  {category:"Nail Care, Manicure & Pedicure",name:"Nail Cutting & Filing",price:150,img:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=700"},
+  {category:"Nail Care, Manicure & Pedicure",name:"Nail Polish",price:150,img:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=700"},
+  {category:"Nail Care, Manicure & Pedicure",name:"Basic Manicure",price:500,img:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=700"},
+  {category:"Nail Care, Manicure & Pedicure",name:"Basic Pedicure",price:800,img:"https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=700"},
+
+  {category:"Makeup & Bridal",name:"Party Makeup",price:3500,img:"https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=700"},
+  {category:"Makeup & Bridal",name:"HD Makeup",price:12000,img:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700"},
+  {category:"Makeup & Bridal",name:"Bridal Makeup",price:15000,img:"https://images.unsplash.com/photo-1519741497674-611481863552?w=700"},
+  {category:"Makeup & Bridal",name:"Saree Draping",price:700,img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=700"},
+
+  {category:"Massage & Relaxation",name:"Head Massage",price:500,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
+  {category:"Massage & Relaxation",name:"Foot Massage",price:200,img:"https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=700"}
 ];
 
-const money = n => "₹" + Number(n).toLocaleString("en-IN");
-const chatBody = () => document.getElementById("chatBody");
+const categories = ["All Services","Hair Care","Threading & Face Grooming","Skin Care & Facials","Waxing","Nail Care, Manicure & Pedicure","Makeup & Bridal","Massage & Relaxation"];
+let activeCategory = "All Services";
+let selectedService = null;
+let tamil = false;
 
-function addMessage(text, type="bot") {
-  const div=document.createElement("div");
-  div.className="msg "+type;
-  div.textContent=text;
-  chatBody().appendChild(div);
-  chatBody().scrollTop=chatBody().scrollHeight;
+function money(n){return "₹"+Number(n).toLocaleString("en-IN");}
+
+function renderCategories(){
+  const bar=document.getElementById("categoryBar");
+  bar.innerHTML="";
+  categories.forEach(cat=>{
+    const b=document.createElement("button");
+    b.className="chip"+(cat===activeCategory?" active":"");
+    b.textContent=cat;
+    b.type="button";
+    b.onclick=()=>{activeCategory=cat;renderCategories();renderCatalog();};
+    bar.appendChild(b);
+  });
 }
 
-function addCatalogue(title, items) {
-  const wrap=document.createElement("div");
-  wrap.className="catalogue";
-  const heading=document.createElement("div");
-  heading.className="catalogue-title";
-  heading.textContent=title;
-  wrap.appendChild(heading);
-
-  const grid=document.createElement("div");
-  grid.className="catalogue-grid";
-  items.forEach(({category,service,index})=>{
+function renderCatalog(){
+  const q=document.getElementById("searchBox").value.trim().toLowerCase();
+  const list=services.filter(s=>(activeCategory==="All Services"||s.category===activeCategory)&&(!q||(s.name+" "+s.category).toLowerCase().includes(q)));
+  document.getElementById("catalogTitle").textContent=activeCategory==="All Services"?"Explore Our Services":activeCategory;
+  const root=document.getElementById("catalog");
+  root.innerHTML="";
+  if(!list.length){root.innerHTML='<div class="empty">No matching service found. Try another search.</div>';return;}
+  list.forEach(s=>{
     const card=document.createElement("article");
-    card.className="item-card";
+    card.className="service-card";
     const img=document.createElement("img");
-    img.src=service[3]; img.alt=service[0]; img.loading="lazy";
-    img.onerror=()=>{img.style.display="none";};
-    const info=document.createElement("div"); info.className="item-info";
-    const name=document.createElement("div"); name.className="item-name";
-    name.textContent=tamil?service[1]:service[0];
-    const price=document.createElement("div"); price.className="item-price";
-    price.textContent=money(service[2]);
-    const btn=document.createElement("button"); btn.className="enquire";
-    btn.textContent=tamil?"நேரம் தேர்வு":"Book Appointment";
-    btn.onclick=()=>bookService(category,service);
-    info.append(name,price,btn); card.append(img,info); grid.appendChild(card);
+    img.src=s.img;img.alt=s.name;img.loading="lazy";
+    img.onerror=()=>{img.src="https://placehold.co/600x400/f8e8ee/78415f?text=Beauty+Service";};
+    const info=document.createElement("div");info.className="service-info";
+    const name=document.createElement("strong");name.textContent=s.name;
+    const row=document.createElement("div");row.className="price-row";
+    const price=document.createElement("span");price.className="price";price.textContent=money(s.price);
+    const btn=document.createElement("button");btn.className="enquire";btn.type="button";btn.textContent="Book";
+    btn.onclick=()=>openBooking(s);
+    row.append(price,btn);info.append(name,row);card.append(img,info);root.append(card);
   });
-  wrap.appendChild(grid);
-  const note=document.createElement("div");note.className="price-note";
-  note.textContent=tamil
-   ?"காட்டப்பட்டுள்ளவை பார்லரின் பட்டியலிடப்பட்ட விலைகள். முன்பதிவுக்கு தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்."
-   :"Prices shown are the parlour's listed prices. Select a date and time to request your appointment.";
-  wrap.appendChild(note);
-  chatBody().appendChild(wrap);
-  chatBody().scrollTop=chatBody().scrollHeight;
 }
 
-function allItems() {
-  return categories.flatMap(c=>c.items.map((s,i)=>({category:c.name,categoryId:c.id,service:s,index:i})));
+function openBooking(service){
+  selectedService=service;
+  document.getElementById("selectedService").textContent=service.name+" · "+money(service.price);
+  document.getElementById("bookingPanel").classList.remove("hidden");
+  document.getElementById("bookingPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+  refreshSlots();
 }
-function showCategory(id) {
-  const c=categories.find(x=>x.id===id); if(!c)return;
-  addMessage(tamil?c.ta:c.name,"user");
-  addCatalogue((tamil?"✦ ":"✦ ")+(tamil?c.ta:c.name),c.items.map((s,i)=>({category:c.name,service:s,index:i})));
+function closeBooking(){document.getElementById("bookingPanel").classList.add("hidden");}
+function localDateString(d){
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
 }
-function showAllServices() {
-  addMessage(tamil?"அனைத்து சேவைகளையும் காட்டு":"Show all services","user");
-  categories.forEach(c=>{
-    addCatalogue("✦ "+(tamil?c.ta:c.name),c.items.map((s,i)=>({category:c.name,service:s,index:i})));
-  });
+function formatTime(total){
+  const h=Math.floor(total/60),m=total%60,ampm=h>=12?"PM":"AM",hour=((h+11)%12)+1;
+  return `${hour}:${String(m).padStart(2,"0")} ${ampm}`;
 }
-function showPriceInfo() {
-  addMessage(tamil?"விலை பட்டியல்":"Price list","user");
-  categories.forEach(c=>{
-    const lines=c.items.map(s=>(tamil?s[1]:s[0])+" — "+money(s[2])).join("\n");
-    addMessage("✦ "+(tamil?c.ta:c.name)+"\n"+lines,"bot");
-  });
-  addMessage(tamil?"இவை பட்டியலிடப்பட்ட விலைகள். சேவையைத் தேர்ந்தெடுத்து முன்பதிவு செய்யவும்.":"These are the listed prices. Choose a service to select your appointment date and time.","bot");
-}
-function showBookingInfo() {
-  addMessage(tamil?"முன்பதிவு":"Book an appointment","user");
-  addMessage(tamil
-    ?"சேவை அட்டையில் 'நேரம் தேர்வு' என்பதை அழுத்தவும். தேதி மற்றும் வேலை நேரத்திற்குள் உள்ள நேரத்தைத் தேர்ந்தெடுத்து WhatsApp மூலம் முன்பதிவு கோரிக்கையை அனுப்பலாம்."
-    :"Choose a service card and tap Book Appointment. Select a date and an available time slot within working hours, then send the appointment request to the parlour on WhatsApp.","bot");
-  addMessage(tamil
-    ?"குறிப்பு: WhatsApp-ல் Send அழுத்திய பிறகு பார்லர் உங்கள் நேரத்தை உறுதிப்படுத்தும்."
-    :"Your appointment is not confirmed until the parlour replies and confirms the selected slot.","bot");
-}
-function localDateString(date=new Date()) {
-  const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,"0"), d=String(date.getDate()).padStart(2,"0");
-  return `${y}-${m}-${d}`;
-}
-function timeLabel(value) {
-  const [h,m]=value.split(":").map(Number);
-  const suffix=h>=12?"PM":"AM"; const hour=h%12||12;
-  return `${hour}:${String(m).padStart(2,"0")} ${suffix}`;
-}
-function getSlots(dateValue) {
-  if(!dateValue)return [];
-  const day=new Date(dateValue+"T12:00:00").getDay();
-  const hours=WORKING_HOURS[day];
-  if(!hours)return [];
-  const [oh,om]=hours.open.split(":").map(Number);
-  const [ch,cm]=hours.close.split(":").map(Number);
-  const start=oh*60+om, close=ch*60+cm, slots=[];
-  const isToday=dateValue===localDateString();
-  const now=new Date();
-  const currentMinutes=now.getHours()*60+now.getMinutes();
-  for(let t=start;t+SLOT_INTERVAL_MINUTES<=close;t+=SLOT_INTERVAL_MINUTES){
-    if(isToday && t<=currentMinutes) continue;
-    slots.push(`${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`);
+function refreshSlots(){
+  const dateInput=document.getElementById("appointmentDate");
+  const today=new Date();
+  dateInput.min=localDateString(today);
+  if(!dateInput.value)dateInput.value=localDateString(today);
+  const date=new Date(dateInput.value+"T12:00:00");
+  const day=date.getDay();
+  const start=day===0?10*60:9*60;
+  const end=day===0?14*60:20*60;
+  const select=document.getElementById("appointmentTime");
+  const previous=select.value;
+  select.innerHTML="";
+  const first=document.createElement("option");first.value="";first.textContent="Choose a time";select.append(first);
+  for(let t=start;t<end;t+=30){
+    const opt=document.createElement("option");opt.value=formatTime(t);opt.textContent=formatTime(t);select.append(opt);
   }
-  return slots;
+  if([...select.options].some(o=>o.value===previous))select.value=previous;
+  document.getElementById("slotHelp").textContent=day===0
+    ?"Sunday working hours: 10:00 AM–2:00 PM · Slots every 30 minutes."
+    :"Monday–Saturday working hours: 9:00 AM–8:00 PM · Slots every 30 minutes.";
 }
-function bookService(category,service) {
-  addMessage((tamil?"முன்பதிவு: ":"Book appointment: ")+ (tamil?service[1]:service[0])+" — "+money(service[2]),"user");
-  const panel=document.createElement("div");
-  panel.className="catalogue booking-panel";
-  const heading=document.createElement("div"); heading.className="catalogue-title";
-  heading.textContent=tamil?"📅 முன்பதிவு விவரங்கள்":"📅 Appointment details";
-  const detail=document.createElement("div"); detail.className="booking-service";
-  detail.textContent=(tamil?service[1]:service[0])+" · "+money(service[2]);
-  const form=document.createElement("div"); form.className="booking-form";
-  const nameLabel=document.createElement("label"); nameLabel.textContent=tamil?"உங்கள் பெயர்":"Your name";
-  const name=document.createElement("input"); name.type="text"; name.placeholder=tamil?"பெயரை உள்ளிடவும்":"Enter your name"; name.maxLength=60;
-  const phoneLabel=document.createElement("label"); phoneLabel.textContent=tamil?"மொபைல் எண்":"Mobile number";
-  const phone=document.createElement("input"); phone.type="tel"; phone.placeholder=tamil?"மொபைல் எண்":"Mobile number"; phone.maxLength=15;
-  const dateLabel=document.createElement("label"); dateLabel.textContent=tamil?"தேதி":"Appointment date";
-  const date=document.createElement("input"); date.type="date"; date.min=localDateString(); date.value=localDateString();
-  const slotLabel=document.createElement("label"); slotLabel.textContent=tamil?"நேரத்தைத் தேர்ந்தெடுக்கவும்":"Select a time slot";
-  const slot=document.createElement("select");
-  const send=document.createElement("button"); send.type="button"; send.className="enquire booking-send";
-  send.textContent=tamil?"WhatsApp மூலம் முன்பதிவு அனுப்பு":"Send Booking on WhatsApp";
-  const availability=document.createElement("div"); availability.className="price-note";
-  function refreshSlots(){
-    slot.innerHTML="";
-    const slots=getSlots(date.value);
-    if(!slots.length){
-      const opt=document.createElement("option"); opt.value=""; opt.textContent=tamil?"நேரங்கள் இல்லை":"No time slots available"; slot.appendChild(opt); slot.disabled=true;
-      availability.textContent=tamil?"வேலை நேரம் இல்லாத நாள் அல்லது கடந்த நேரம். வேறு தேதியைத் தேர்ந்தெடுக்கவும்.":"The parlour is closed or all today's slots have passed. Please choose another date.";
-      return;
-    }
-    slot.disabled=false;
-    const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=tamil?"நேரத்தைத் தேர்ந்தெடுக்கவும்":"Choose a time"; slot.appendChild(placeholder);
-    slots.forEach(value=>{const opt=document.createElement("option");opt.value=value;opt.textContent=timeLabel(value);slot.appendChild(opt);});
-    availability.textContent=tamil?"வேலை நேரத்திற்குள் 30 நிமிட இடைவெளியில் நேரங்கள் காட்டப்படும்.":"Time slots are shown every 30 minutes within working hours.";
-  }
-  date.addEventListener("change",refreshSlots);
-  send.addEventListener("click",()=>{
-    if(!name.value.trim()){name.focus();addMessage(tamil?"தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.":"Please enter your name.","bot");return;}
-    if(!date.value||date.value<localDateString()){date.focus();addMessage(tamil?"சரியான தேதியைத் தேர்ந்தெடுக்கவும்.":"Please select a valid appointment date.","bot");return;}
-    if(!slot.value){slot.focus();addMessage(tamil?"தயவுசெய்து நேரத்தைத் தேர்ந்தெடுக்கவும்.":"Please select an appointment time slot.","bot");return;}
-    if(!OWNER_WHATSAPP){addMessage(tamil?"டெமோ அமைப்பு: OWNER_WHATSAPP பகுதியில் உரிமையாளரின் WhatsApp எண்ணை நாட்டுக் குறியீட்டுடன் சேர்க்கவும்.":"Demo setup: Add the owner's WhatsApp number, including country code, in OWNER_WHATSAPP near the top of index.html.","bot");return;}
-    const dateObj=new Date(date.value+"T12:00:00");
-    const prettyDate=dateObj.toLocaleDateString(tamil?"ta-IN":"en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-    const message=`Hello, I would like to book an appointment.\nName: ${name.value.trim()}\nMobile: ${phone.value.trim()||"Not provided"}\nService: ${service[0]} (${category})\nPrice: ${money(service[2])}\nDate: ${prettyDate}\nTime: ${timeLabel(slot.value)}\nPlease confirm this appointment slot.`;
-    window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+encodeURIComponent(message),"_blank","noopener");
-    addMessage(tamil?"WhatsApp திறக்கப்படுகிறது. செய்தியைச் சரிபார்த்து Send அழுத்தவும். பார்லர் உறுதிப்படுத்திய பிறகே முன்பதிவு உறுதி.":"WhatsApp is opening with your appointment details. Review the message and press Send. The booking is confirmed only after the parlour replies.","bot");
-  });
-  form.append(nameLabel,name,phoneLabel,phone,dateLabel,date,slotLabel,slot,availability,send);
-  panel.append(heading,detail,form);
-  chatBody().appendChild(panel); refreshSlots(); chatBody().scrollTop=chatBody().scrollHeight;
-}
-function searchCatalogue(query) {
-  const q=query.toLowerCase().trim();
-  if(!q)return;
-  const matches=allItems().filter(x=>{
-    const hay=(x.service[0]+" "+x.service[1]+" "+x.service[4]+" "+x.category).toLowerCase();
-    return hay.includes(q);
-  });
-  addMessage(query,"user");
-  if(matches.length){
-    addCatalogue(tamil?"✦ தேடல் முடிவுகள்":"✦ Matching services",matches.map(x=>({category:x.category,service:x.service,index:x.index})));
-  } else {
-    addMessage(tamil
-      ?"இந்த சேவை கிடைக்கவில்லை. புருவம், நகம், ஹேர்கட், ஃபேஷியல் அல்லது வேக்சிங் என்று தேடுங்கள்."
-      :"I couldn't find that service. Try eyebrow, nail cutting, haircut, facial, waxing or bridal makeup.","bot");
-  }
-}
-function answerBudget(text) {
-  const match=text.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|(\d{2,6})\s*(?:rs|rupees?)/i);
-  if(!match)return false;
-  const budget=Number(match[1]||match[2]);
-  if(!Number.isFinite(budget))return false;
-  const found=allItems().filter(x=>x.service[2]<=budget);
-  addMessage(text,"user");
-  if(found.length){
-    addMessage((tamil?"உங்கள் "+money(budget)+" பட்ஜெட்டுக்குள் கிடைக்கும் சேவைகள்:":"Services within your "+money(budget)+" budget:"),"bot");
-    addCatalogue(tamil?"✦ பட்ஜெட்டுக்குள் உள்ள சேவைகள்":"✦ Services within your budget",found.map(x=>({category:x.category,service:x.service,index:x.index})));
-  } else addMessage(tamil?"இந்த பட்ஜெட்டுக்குள் சேவைகள் இல்லை.":"No listed services are within that budget. Try a higher budget.","bot");
-  return true;
-}
-function sendMessage(event) {
-  event.preventDefault();
-  const input=document.getElementById("userInput");
-  const text=input.value.trim(); if(!text)return;
-  input.value="";
-  const q=text.toLowerCase();
+document.getElementById("appointmentDate").addEventListener("change",refreshSlots);
 
-  if(answerBudget(text))return;
+function sendBooking(){
+  const name=document.getElementById("customerName").value.trim();
+  const phone=document.getElementById("customerPhone").value.trim();
+  const date=document.getElementById("appointmentDate").value;
+  const time=document.getElementById("appointmentTime").value;
+  if(!selectedService){alert("Please select a service first.");return;}
+  if(!name){alert("Please enter your name.");return;}
+  if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return;}
+  if(!date||!time){alert("Please select an appointment date and time slot.");return;}
+  const dateText=new Date(date+"T12:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+  const message=
+`Hello Iniyan AI Creatives,
 
-  if(/all services|show all|எல்லா சேவை|அனைத்து சேவை/.test(q)){showAllServices();return;}
-  if(/price|prices|price list|விலை|செலவு/.test(q)){addMessage(text,"user");showPriceInfo();return;}
-  if(/booking|book|appointment|முன்பதிவு/.test(q)){addMessage(text,"user");showBookingInfo();return;}
+I would like to request an appointment.
 
-  const aliases=[
-    ["thread",/thread|eyebrow|brow|upper lip|புருவம்|த்ரெடிங்/],
-    ["nail",/nail|manicure|pedicure|நகம்/],
-    ["hair",/hair|haircut|hair cut|spa|fringe|layer|முடி|ஹேர்கட்/],
-    ["skin",/skin|facial|clean.?up|சருமம்|ஃபேஷியல்/],
-    ["wax",/wax|வேக்சிங்/],
-    ["bridal",/bridal|bride|makeup|make up|saree|மணப்பெண்|மேக்கப்/],
-    ["massage",/massage|மசாஜ்/]
-  ];
-  const found=aliases.find(([,re])=>re.test(q));
-  if(found){showCategory(found[0]);return;}
-  addMessage(text,"user");
-  addMessage(tamil
-    ?"மன்னிக்கவும், புரியவில்லை. சேவைப் பிரிவு, விலை, பட்ஜெட் அல்லது முன்பதிவு பற்றி கேளுங்கள்."
-    :"Sorry, I couldn't understand. Ask about a service category, price, budget or booking. You can also tap a category button below.","bot");
+Name: ${name}
+Mobile: ${phone}
+Service: ${selectedService.name}
+Price: ${money(selectedService.price)}
+Preferred date: ${dateText}
+Preferred time: ${time}
+
+Please confirm whether this slot is available. Thank you.`;
+  const url="https://wa.me/"+OWNER_WHATSAPP+"?text="+encodeURIComponent(message);
+  window.open(url,"_blank","noopener,noreferrer");
 }
 
-function toggleLanguage() {
+function toggleLanguage(){
   tamil=!tamil;
   document.getElementById("langBtn").textContent=tamil?"English":"தமிழ்";
+  document.getElementById("heroEyebrow").textContent=tamil?"அழகான அனுபவம்":"THE BEAUTY EXPERIENCE";
   document.getElementById("heroTitle").innerHTML=tamil?"உங்கள் அழகு.<br>உங்கள் நம்பிக்கை.":"Your Beauty.<br>Your Confidence.";
   document.getElementById("heroText").textContent=tamil
-    ?"சேவைகள் மற்றும் விலைப்பட்டியலைப் பார்த்து, தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுத்து முன்பதிவு கோரிக்கையை அனுப்பலாம்."
-    :"Explore services, view the confirmed price list and choose an appointment date and time with our beauty assistant.";
-  document.getElementById("welcome").textContent=tamil
-    ?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸\nபடங்கள் மற்றும் விலைகளைப் பார்க்க கீழே உள்ள சேவைப் பிரிவைத் தேர்ந்தெடுக்கவும்."
-    :"Hello! Welcome to BeautyBot 🌸\nChoose a category below to view service photos and prices.";
-  document.getElementById("userInput").placeholder=tamil
-    ?"புருவம், நகம், ஹேர்கட், ஃபேஷியல் என்று தேடுங்கள்..."
-    :"Try eyebrow, nail cutting, haircut...";
-  document.getElementById("inputHint").textContent=tamil
-    ?"சேவை, பட்ஜெட், விலை அல்லது முன்பதிவு பற்றி கேளுங்கள்."
-    :"Ask about a service, budget, price or appointment.";
-  document.querySelectorAll("#quickActions button").forEach((b,i)=>{
-    const en=["Hair Care","Threading","Skin Care","Waxing","Nail Care","Bridal","Massage","All Services","Price List","Booking"];
-    const ta=["முடி","த்ரெடிங்","சருமம்","வேக்சிங்","நக பராமரிப்பு","மணப்பெண்","மசாஜ்","அனைத்து சேவைகள்","விலை பட்டியல்","முன்பதிவு"];
-    b.textContent=tamil?ta[i]:en[i];
-  });
+    ?"அழகு சேவைகள், விலைப்பட்டியல் மற்றும் உங்களுக்கு ஏற்ற நேரத்தைத் தேர்ந்தெடுத்து முன்பதிவு கோரிக்கையை அனுப்புங்கள்."
+    :"Explore beauty services, view the confirmed price list and choose an appointment date and time with our beauty assistant.";
+  document.getElementById("welcome").innerHTML=tamil
+    ?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸<br>புகைப்படங்கள் மற்றும் விலைகளைப் பார்க்க சேவைப் பிரிவைத் தேர்ந்தெடுக்கவும்."
+    :"Hello! Welcome to BeautyBot 🌸<br>Choose a service category below to explore photos and prices.";
+  document.getElementById("searchBox").placeholder=tamil?"புருவம், நக வெட்டுதல், ஹேர்கட் தேடுங்கள்...":"Search eyebrow, nail cutting, haircut...";
 }
+
+renderCategories();
+renderCatalog();
+refreshSlots();
 </script>
 </body>
 </html>
