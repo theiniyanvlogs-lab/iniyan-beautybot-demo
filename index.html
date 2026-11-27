@@ -301,32 +301,104 @@ function ask(topic) {
   addMessage(data[selected][tamil?'ta':'en'],'bot');
 }
 
+
 function sendMessage() {
-  const input=document.getElementById('userInput');
-  const text=input.value.trim();
-  if(!text) return;
-  addMessage(text,'user');
-  input.value='';
-  const q=text.toLowerCase();
-  let key='';
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
 
-  if(/service|services|hair|facial|skin|thread|wax|முடி|சரும|சேவை|த்ரெடிங்/.test(q)) key='services';
-  else if(/price|cost|budget|rate|விலை|செலவு|பட்ஜெட்/.test(q)) key='prices';
-  else if(/bridal|bride|wedding|மணப்பெண்|திருமண/.test(q)) key='bridal';
-  else if(/offer|discount|சலுகை/.test(q)) key='offers';
-  else if(/book|appointment|booking|visit|முன்பதிவு/.test(q)) key='booking';
-  else if(/time|timing|hours|open|நேரம்/.test(q)) key='timings';
+  if (!text) return;
 
-  setTimeout(()=>{
-    if(key) addMessage(data[key][tamil?'ta':'en'],'bot');
-    else addMessage(
-      tamil
-      ?'மன்னிக்கவும்! சேவைகள், விலை, சலுகைகள் அல்லது முன்பதிவு பற்றி கேளுங்கள்.'
-      :'Sorry, I could not understand. Please ask about services, prices, offers or booking.',
-      'bot'
+  addMessage(text, 'user');
+  input.value = '';
+
+  const q = text.toLowerCase();
+
+  // Sample service catalogue
+  const serviceCatalog = [
+    { en: 'Haircut', ta: 'முடி வெட்டுதல்', price: 200 },
+    { en: 'Hair Spa', ta: 'ஹேர் ஸ்பா', price: 600 },
+    { en: 'Basic Facial', ta: 'அடிப்படை ஃபேஷியல்', price: 500 },
+    { en: 'Gold Facial', ta: 'கோல்டு ஃபேஷியல்', price: 900 },
+    { en: 'Threading', ta: 'த்ரெடிங்', price: 50 },
+    { en: 'Waxing', ta: 'வேக்சிங்', price: 200 }
+  ];
+
+  // Detect budget-related questions
+  const budgetIntent =
+    /budget|under|below|within|less than|afford|ரூபாய்|ரூ\.?|பட்ஜெட்|குறைவாக|கீழ்/.test(q);
+
+  if (budgetIntent) {
+    const numberMatch = q.match(/\d{1,6}/);
+    const budget = numberMatch ? Number(numberMatch[0]) : null;
+
+    if (budget === null) {
+      addMessage(
+        tamil
+          ? 'உங்கள் பட்ஜெட்டை குறிப்பிடுங்கள். உதாரணம்: ₹200.'
+          : 'Please tell me your budget. Example: ₹200.',
+        'bot'
+      );
+      return;
+    }
+
+    const matches = serviceCatalog.filter(
+      service => service.price <= budget
     );
-  },300);
+
+    let reply;
+
+    if (matches.length > 0) {
+      reply = tamil
+        ? `🌸 உங்கள் ₹${budget} பட்ஜெட்டிற்குள் கிடைக்கும் சேவைகள்:\n\n`
+        : `🌸 Services within your ₹${budget} budget:\n\n`;
+
+      matches.forEach(service => {
+        reply += `✦ ${tamil ? service.ta : service.en} – ₹${service.price}\n`;
+      });
+
+      reply += tamil
+        ? '\nஇவை மாதிரி ஆரம்ப விலைகள். இறுதி விலையை பார்லரில் உறுதிப்படுத்தவும்.'
+        : '\nThese are sample starting prices. Please confirm the final price with the parlour.';
+    } else {
+      reply = tamil
+        ? `மன்னிக்கவும்! ₹${budget} பட்ஜெட்டிற்குள் சேவைகள் இல்லை. அதிக பட்ஜெட்டை முயற்சிக்கவும்.`
+        : `Sorry! No listed services are within ₹${budget}. Please try a higher budget.`;
+    }
+
+    addMessage(reply, 'bot');
+    return;
+  }
+
+  // Existing keyword-based chatbot responses
+  let key = '';
+
+  if (/service|services|hair|facial|skin|thread|wax|முடி|சரும|சேவை|த்ரெடிங்/.test(q))
+    key = 'services';
+  else if (/price|cost|rate|விலை|செலவு/.test(q))
+    key = 'prices';
+  else if (/bridal|bride|wedding|மணப்பெண்|திருமண/.test(q))
+    key = 'bridal';
+  else if (/offer|discount|சலுகை/.test(q))
+    key = 'offers';
+  else if (/book|appointment|booking|visit|முன்பதிவு/.test(q))
+    key = 'booking';
+  else if (/time|timing|hours|open|நேரம்/.test(q))
+    key = 'timings';
+
+  setTimeout(() => {
+    if (key) {
+      addMessage(data[key][tamil ? 'ta' : 'en'], 'bot');
+    } else {
+      addMessage(
+        tamil
+          ? 'மன்னிக்கவும்! சேவைகள், விலை, சலுகைகள் அல்லது முன்பதிவு பற்றி கேளுங்கள்.'
+          : 'Sorry, I could not understand. Please ask about services, prices, offers or booking.',
+        'bot'
+      );
+    }
+  }, 300);
 }
+
 
 function toggleLanguage() {
   tamil=!tamil;
