@@ -30,7 +30,10 @@ h1{font: bold clamp(42px,5vw,66px)/1.02 Georgia,serif;color:var(--plum);margin:2
 .chat-head strong{display:block;font-size:15px}.chat-head small{display:block;margin-top:4px;color:#f6e8ef;font-size:11px}
 .chat-body{padding:18px 15px 12px;max-height:72vh;overflow:auto}
 .welcome{background:var(--pink);padding:14px 15px;border-radius:14px 14px 14px 4px;font-size:13px;line-height:1.6;margin:0 0 16px;max-width:88%}
-.question-box{display:flex;gap:8px;margin:12px 0 8px}.question-box .search{flex:1;min-width:0;width:auto}
+.question-box{display:flex;gap:8px;margin:12px 0 8px}
+.question-box .search{flex:1;min-width:0;width:auto;background:#fff0f5;border:1px solid #dca9bf;color:var(--plum-dark);box-shadow:inset 0 1px 3px rgba(120,65,95,.07);transition:border-color .2s,box-shadow .2s}
+.question-box .search::placeholder{color:#9a7889}
+.question-box .search:focus{background:#fff7fa;border-color:var(--rose);box-shadow:0 0 0 3px rgba(169,107,136,.14)}
 .suggestions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
 .chat-message{max-width:94%;padding:11px 13px;border-radius:13px;margin:9px 0;font-size:12px;line-height:1.55;white-space:pre-line}
 .chat-message.user{margin-left:auto;background:var(--plum);color:white;border-bottom-right-radius:4px}
@@ -104,7 +107,6 @@ h1{font: bold clamp(42px,5vw,66px)/1.02 Georgia,serif;color:var(--plum);margin:2
       <div class="toolbar" id="categoryBar"></div>
       <div class="catalog-title" id="catalogTitle">Explore Our Services</div>
       <p class="subtext" id="catalogSubtitle">Select a category to see service photos and confirmed prices</p>
-      <input class="search" id="searchBox" type="search" placeholder="Search eyebrow, nail cutting, haircut..." oninput="renderCatalog()">
       <div class="grid" id="catalog"></div>
       <p class="note">Prices are the listed demo rates for this catalogue. Confirm the selected service and appointment availability with the parlour owner.</p>
 
@@ -367,8 +369,7 @@ function renderCategories(){
 }
 
 function renderCatalog(){
-  const q=document.getElementById("searchBox").value.trim().toLowerCase();
-  const list=services.filter(s=>(activeCategory==="All Services"||s.category===activeCategory)&&(!q||(s.name+" "+s.category).toLowerCase().includes(q)));
+  const list=services.filter(s=>(activeCategory==="All Services"||s.category===activeCategory));
   document.getElementById("catalogTitle").textContent=activeCategory==="All Services"?"Explore Our Services":activeCategory;
   const root=document.getElementById("catalog");
   root.innerHTML="";
@@ -469,7 +470,6 @@ function toggleLanguage(){
   document.getElementById("questionInput").placeholder=tamil
     ?"புருவம் விலை, நக வெட்டுதல், பட்ஜெட் ₹200 என்று கேளுங்கள்..."
     :"Ask: eyebrow price, nail cutting, budget ₹200...";
-  document.getElementById("searchBox").placeholder=tamil?"புருவம், நக வெட்டுதல், ஹேர்கட் தேடுங்கள்...":"Search eyebrow, nail cutting, haircut...";
 }
 
 renderCategories();
