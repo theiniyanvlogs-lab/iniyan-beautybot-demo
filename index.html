@@ -3,453 +3,270 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a405f">
 <title>BeautyBot | Iniyan AI Creatives</title>
 <style>
 :root{
-  --plum:#78415f;--plum-dark:#65344f;--rose:#a96b88;--pink:#fff0f3;
-  --cream:#fffaf6;--line:#f0d4df;--muted:#806f79;--gold:#c7954e;
-  --shadow:0 18px 50px rgba(91,45,69,.12)
+  --plum:#78415f;--plum-dark:#63334e;--rose:#f7dce6;--rose-soft:#fff1f5;
+  --cream:#fffaf7;--ink:#352a31;--muted:#81727b;--line:#efd3de;--white:#fff;
+  --shadow:0 18px 55px rgba(91,47,69,.13)
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#382b33;background:linear-gradient(120deg,#fce9ef 0%,#fffaf6 58%,#f8eee5 100%);min-height:100vh}
-header{height:76px;background:rgba(255,251,250,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,22px);position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
-.brand{font-family:Georgia,serif;font-size:27px;color:var(--plum);line-height:1}
-.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:3px;color:var(--gold);margin-top:5px}
-.lang{border:1px solid #e8bfd0;background:white;color:var(--plum);border-radius:22px;padding:9px 17px;cursor:pointer}
-main.chat-only{max-width:760px;margin:0 auto;padding:34px 20px 50px;display:block}
-
-.chat{background:#fff;border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
-.chat-head{height:72px;background:linear-gradient(110deg,var(--plum),var(--rose));color:white;display:flex;align-items:center;gap:12px;padding:0 20px}
-.avatar{width:42px;height:42px;border-radius:50%;background:#fff3e8;color:var(--plum);display:grid;place-items:center;font-size:23px}
-.chat-head strong{display:block;font-size:15px}.chat-head small{display:block;margin-top:4px;color:#f6e8ef;font-size:11px}
-.chat-body{padding:18px 15px 14px;max-height:calc(100vh - 190px);min-height:440px;overflow:auto}
-.welcome{background:var(--pink);padding:14px 15px;border-radius:14px 14px 14px 4px;font-size:13px;line-height:1.6;margin:0 0 16px;max-width:88%}
-.question-box{display:flex;gap:8px;margin:12px 0 8px}
-.question-box .search{flex:1;min-width:0;width:auto;background:#fff0f5;border:1px solid #dca9bf;color:var(--plum-dark);box-shadow:inset 0 1px 3px rgba(120,65,95,.07);transition:border-color .2s,box-shadow .2s}
-.question-box .search::placeholder{color:#9a7889}
-.question-box .search:focus{background:#fff7fa;border-color:var(--rose);box-shadow:0 0 0 3px rgba(169,107,136,.14)}
-.suggestions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
-.chat-message{max-width:94%;padding:11px 13px;border-radius:13px;margin:9px 0;font-size:12px;line-height:1.55;white-space:pre-line}
-.chat-message.user{margin-left:auto;background:var(--plum);color:white;border-bottom-right-radius:4px}
-.chat-message.bot{margin-right:auto;background:var(--pink);color:#382b33;border-bottom-left-radius:4px}
-.catalogue-in-chat{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px;margin:12px 0;max-width:100%}
-.catalogue-in-chat h4{margin:0 0 9px;color:var(--plum);font:16px Georgia,serif}
-.catalogue-in-chat .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.catalogue-in-chat .service-card img{height:90px}
-.chip{border:1px solid #e8bfd0;color:var(--plum);background:#fff;border-radius:20px;padding:8px 11px;font-size:11px;cursor:pointer}
-.chip.active,.chip:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
-.catalog-title{font-family:Georgia,serif;color:var(--plum);font-size:21px;margin:10px 0 5px}
-.subtext{font-size:11px;color:var(--muted);margin:0 0 13px}
-.search{width:100%;border:1px solid var(--line);border-radius:22px;padding:11px 14px;outline:none;margin-bottom:14px;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.service-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;min-width:0}
-.service-card img{display:block;width:100%;height:112px;object-fit:cover;background:#f7e8ed}
-.service-info{padding:10px}
-.service-info strong{font-size:12px;display:block;min-height:30px;line-height:1.35}
-.price-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:8px}
-.price{font-weight:bold;color:var(--plum);font-size:13px}
-.enquire{border:0;background:var(--plum);color:#fff;border-radius:18px;padding:7px 12px;font-size:10px;cursor:pointer}
-.enquire:hover,.primary:hover{background:var(--plum-dark)}
-.note{font-size:10px;color:var(--muted);line-height:1.5;margin:13px 0 5px}
-.booking{border:1px solid var(--line);border-radius:15px;background:#fff9fb;padding:14px;margin-top:16px}
-.booking h3{margin:0 0 12px;color:var(--plum);font-size:14px}
-.selected-service{font-size:12px;color:var(--plum);font-weight:bold;margin-bottom:12px}
+body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:linear-gradient(120deg,#fcecf1 0%,#fffaf7 55%,#f8eee6 100%);min-height:100vh}
+.topbar{height:70px;background:rgba(255,255,255,.88);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-family:Georgia,serif;font-size:25px;color:var(--plum);line-height:1}
+.brand small{display:block;font:8px Arial,sans-serif;letter-spacing:3px;color:#b88759;margin-top:6px}
+.lang{border:1px solid var(--line);background:white;color:var(--plum);padding:9px 18px;border-radius:24px;cursor:pointer}
+.layout{max-width:1180px;margin:34px auto;padding:0 20px;display:grid;grid-template-columns:minmax(260px,.82fr) minmax(420px,1.18fr);gap:42px;align-items:center}
+.hero{padding:20px 0}
+.eyebrow{font-size:10px;letter-spacing:4px;color:#bd8b52;font-weight:700}
+.hero h1{font: bold clamp(42px,5vw,68px)/1.02 Georgia,serif;color:var(--plum);margin:20px 0}
+.hero p{color:#806f79;line-height:1.8;max-width:440px;font-size:15px}
+.hero-note{display:inline-flex;gap:8px;align-items:center;margin-top:18px;color:var(--plum);font-size:12px;background:#fff8fa;border:1px solid var(--line);border-radius:30px;padding:11px 15px}
+.chat-shell{height:min(760px,calc(100vh - 112px));min-height:590px;background:#fff;border:1px solid var(--line);border-radius:25px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.chat-head{background:linear-gradient(110deg,var(--plum),#a76b89);color:#fff;padding:17px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.avatar{width:42px;height:42px;border-radius:50%;background:#fff4e9;color:var(--plum);display:grid;place-items:center;font-size:23px}
+.head-title{font-weight:700;font-size:14px}.head-sub{font-size:11px;opacity:.85;margin-top:4px}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9ee5b4;margin-right:5px}
+.chat-body{padding:20px;overflow-y:auto;flex:1;background:linear-gradient(#fff,#fffdfd)}
+.message{max-width:88%;padding:12px 14px;border-radius:4px 15px 15px 15px;background:var(--rose-soft);font-size:13px;line-height:1.55;margin:0 0 13px;white-space:pre-line;overflow-wrap:anywhere}
+.message.user{margin-left:auto;background:var(--plum);color:#fff;border-radius:15px 4px 15px 15px}
+.message.bot{margin-right:auto}
+.timestamp{font-size:10px;color:#a18e98;margin-top:5px}
+.chat-input-wrap{padding:14px 16px 17px;border-top:1px solid var(--line);background:#fff;flex-shrink:0}
+.input-row{display:flex;gap:9px}
+#userInput{flex:1;min-width:0;border:1px solid #e7b9cb;background:#fff7fa;border-radius:25px;padding:14px 16px;font-size:13px;outline:none;color:var(--ink)}
+#userInput:focus{border-color:var(--plum);box-shadow:0 0 0 3px rgba(120,65,95,.09)}
+.send{border:0;border-radius:24px;background:var(--plum);color:#fff;padding:0 22px;font-weight:600;cursor:pointer}
+.send:hover,.primary:hover{background:var(--plum-dark)}
+.input-hint{text-align:center;color:#9a8992;font-size:10px;margin-top:9px}
+.catalogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.service-card{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;min-width:0}
+.service-card img{width:100%;height:112px;object-fit:cover;display:block;background:#f6e8ee}
+.service-info{padding:9px}
+.service-name{font-size:12px;font-weight:700;min-height:30px}
+.service-price{color:var(--plum);font-weight:700;font-size:13px;margin:5px 0 8px}
+.book-btn,.primary{border:0;background:var(--plum);color:#fff;border-radius:20px;padding:8px 12px;font-size:11px;cursor:pointer}
+.book-btn{width:100%}
+.form-card{border:1px solid var(--line);border-radius:15px;padding:13px;background:#fff9fb;margin:8px 0 14px}
+.form-title{font-weight:700;color:var(--plum);font-size:13px;margin-bottom:9px}
+.form-card label{display:block;font-size:10px;color:#806f79;font-weight:700;margin:9px 0 5px}
+.form-card input,.form-card select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12px;color:var(--ink)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{display:flex;flex-direction:column;gap:5px}
-.field.full{grid-column:1/-1}
-.field label{font-size:10px;color:var(--muted);font-weight:bold}
-.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:12px Arial;background:#fff;color:#382b33}
-.slot-help{font-size:10px;color:var(--muted);margin:10px 0}
-.primary{width:100%;border:0;border-radius:22px;background:var(--plum);color:#fff;padding:12px 15px;cursor:pointer;font-size:12px;margin-top:8px}
-.secondary{border:1px solid var(--line);background:white;color:var(--plum);border-radius:20px;padding:8px 13px;cursor:pointer;font-size:11px;margin-top:8px}
-.footer-note{font-size:10px;color:var(--muted);line-height:1.5;margin:12px 0 2px}
-.hidden{display:none!important}
-.empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:850px){main.chat-only{padding:18px 12px 30px}.chat-body{max-height:calc(100vh - 160px);min-height:420px}}
-@media(max-width:480px){header{height:66px;padding:0 16px}.brand{font-size:24px}main.chat-only{padding:14px 8px 24px}.chat{border-radius:18px}.grid{gap:8px}.service-card img{height:82px}.service-info{padding:8px}.service-info strong{font-size:11px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+.primary{width:100%;padding:12px;margin-top:13px;font-size:12px;font-weight:700}
+.small-note{font-size:10px;color:#8c7b84;line-height:1.5;margin-top:9px}
+.price-list{font-size:12px;line-height:1.8}
+.price-list strong{color:var(--plum)}
+@media(max-width:850px){
+ .layout{display:block;max-width:620px;margin:16px auto;padding:0 12px}
+ .hero{display:none}
+ .chat-shell{height:calc(100vh - 102px);min-height:520px;border-radius:20px}
+ .topbar{height:62px}
+}
+@media(max-width:420px){.chat-body{padding:14px}.catalogue{gap:8px}.service-card img{height:95px}.message{max-width:94%}.form-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
+<header class="topbar">
   <div class="brand">BeautyBot<small>BY INIYAN AI CREATIVES</small></div>
   <button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">தமிழ்</button>
 </header>
 
-<main class="chat-only">
-  <section class="chat" aria-label="BeautyBot chatbot">
+<main class="layout">
+  <section class="hero">
+    <div class="eyebrow">THE BEAUTY EXPERIENCE</div>
+    <h1>Your Beauty.<br>Your Confidence.</h1>
+    <p>Explore beauty services, view clear prices, find services within your budget and request an appointment with our beauty assistant.</p>
+    <div class="hero-note">✦ Simple service discovery · Easy WhatsApp booking</div>
+  </section>
+
+  <section class="chat-shell" aria-label="BeautyBot chat assistant">
     <div class="chat-head">
       <div class="avatar">✿</div>
-      <div><strong>Beauty Assistant</strong><small>● Online · Ready to help</small></div>
+      <div><div class="head-title">Beauty Assistant</div><div class="head-sub"><span class="status-dot"></span>Online · Ready to help</div></div>
     </div>
-    <div class="chat-body" id="chatBody">
-      <div class="welcome" id="welcome">Hello! Welcome to BeautyBot 🌸<br>I'm your beauty assistant. Ask me about services, prices, budget, working hours or appointments.</div>
-      <div id="conversation" aria-live="polite"></div>
-      <div class="question-box"><input class="search" id="questionInput" type="text" placeholder="Ask: eyebrow price, nail cutting, budget ₹200..." onkeydown="if(event.key==='Enter') sendQuestion()" style="margin:0"><button class="primary" type="button" onclick="sendQuestion()" style="width:auto;margin:0;padding:10px 16px">Send</button></div>
-      <div class="suggestions">
-        <button class="chip" onclick="quickQuestion('Show me all services')">All services</button>
-        <button class="chip" onclick="quickQuestion('I want eyebrow threading')">Eyebrow</button>
-        <button class="chip" onclick="quickQuestion('How much is nail cutting?')">Nail cutting</button>
-        <button class="chip" onclick="quickQuestion('My budget is ₹200')">Budget ₹200</button>
-        <button class="chip" onclick="quickQuestion('How can I book an appointment?')">Booking</button>
+    <div class="chat-body" id="chatBody" aria-live="polite">
+      <div class="message bot" id="welcomeMessage">Hello! Welcome to BeautyBot 🌸
+I'm your beauty assistant. Ask me about services, prices, budget, working hours or appointments. You can also ask for a catalogue by category.</div>
+    </div>
+    <div class="chat-input-wrap">
+      <div class="input-row">
+        <input id="userInput" type="text" placeholder="Ask about eyebrow, nail cutting, budget ₹200..." autocomplete="off">
+        <button class="send" type="button" onclick="sendMessage()">Send</button>
       </div>
-      <section class="booking hidden" id="bookingPanel">
-        <h3 id="bookingHeading">📅 Appointment details</h3>
-        <div class="selected-service" id="selectedService">Selected service</div>
-        <div class="form-grid">
-          <div class="field full"><label for="customerName">Your name</label><input id="customerName" type="text" placeholder="Enter your name" autocomplete="name"></div>
-          <div class="field full"><label for="customerPhone">Your mobile number</label><input id="customerPhone" type="tel" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric"></div>
-          <div class="field"><label for="appointmentDate">Appointment date</label><input id="appointmentDate" type="date"></div>
-          <div class="field"><label for="appointmentTime">Available time slot</label><select id="appointmentTime"><option value="">Select date first</option></select></div>
-        </div>
-        <p class="slot-help" id="slotHelp">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM. Slots are shown every 30 minutes.</p>
-        <button class="primary" type="button" onclick="sendBooking()">Send Booking on WhatsApp</button>
-        <button class="secondary" type="button" onclick="closeBooking()">Close appointment form</button>
-        <p class="footer-note">WhatsApp will open with your appointment details pre-filled. Please press Send in WhatsApp. Your appointment is only confirmed after the parlour owner replies.</p>
-      </section>
+      <div class="input-hint">Beauty services · Prices · Budget help · Appointment requests</div>
     </div>
   </section>
 </main>
+
 <script>
-const OWNER_WHATSAPP = "917200893968"; // Iniyan AI Creatives WhatsApp number
+/* Demo owner WhatsApp number: +91 72008 93968. Change this number for each parlour. */
+const OWNER_WHATSAPP = "917200893968";
+let tamil = false;
+let selectedService = null;
 
 const services = [
-  {category:"Hair Care",name:"Haircut – Basic",price:300,img:"https://images.unsplash.com/photo-1560869713-7d0a29430803?w=700"},
-  {category:"Hair Care",name:"Fringe / Front Hair Cut",price:150,img:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700"},
-  {category:"Hair Care",name:"U Cut / Straight Cut",price:350,img:"https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=700"},
-  {category:"Hair Care",name:"Layer / Feather Cut",price:699,img:"https://images.unsplash.com/photo-1562322140-8baeececf3df?w=700"},
-  {category:"Hair Care",name:"Hair Spa",price:1000,img:"https://images.unsplash.com/photo-1519839738826-6f2c2f9f6f9b?w=700"},
-
-  {category:"Threading & Face Grooming",name:"Eyebrow Threading",price:50,img:"https://images.unsplash.com/photo-1583001931096-959e9a1a6223?w=700"},
-  {category:"Threading & Face Grooming",name:"Upper Lip Threading",price:40,img:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=700"},
-  {category:"Threading & Face Grooming",name:"Full Face Threading",price:150,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
-
-  {category:"Skin Care & Facials",name:"Basic Clean-up",price:600,img:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=700"},
-  {category:"Skin Care & Facials",name:"Fruit Facial",price:850,img:"https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=700"},
-  {category:"Skin Care & Facials",name:"Basic Facial",price:699,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
-  {category:"Skin Care & Facials",name:"Herbal Facial",price:1100,img:"https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=700"},
-  {category:"Skin Care & Facials",name:"Gold Facial",price:2299,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
-
-  {category:"Waxing",name:"Underarm Waxing",price:200,img:"https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?w=700"},
-  {category:"Waxing",name:"Half Arms Waxing",price:300,img:"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=700"},
-  {category:"Waxing",name:"Full Arms Waxing",price:450,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
-  {category:"Waxing",name:"Full Legs Waxing",price:650,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
-
-  {category:"Nail Care, Manicure & Pedicure",name:"Nail Cutting & Filing",price:150,img:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=700"},
-  {category:"Nail Care, Manicure & Pedicure",name:"Nail Polish",price:150,img:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=700"},
-  {category:"Nail Care, Manicure & Pedicure",name:"Basic Manicure",price:500,img:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=700"},
-  {category:"Nail Care, Manicure & Pedicure",name:"Basic Pedicure",price:800,img:"https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=700"},
-
-  {category:"Makeup & Bridal",name:"Party Makeup",price:3500,img:"https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=700"},
-  {category:"Makeup & Bridal",name:"HD Makeup",price:12000,img:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700"},
-  {category:"Makeup & Bridal",name:"Bridal Makeup",price:15000,img:"https://images.unsplash.com/photo-1519741497674-611481863552?w=700"},
-  {category:"Makeup & Bridal",name:"Saree Draping",price:700,img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=700"},
-
-  {category:"Massage & Relaxation",name:"Head Massage",price:500,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
-  {category:"Massage & Relaxation",name:"Foot Massage",price:200,img:"https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=700"}
+ {id:"haircut",cat:"Hair Care",name:"Haircut – Basic",price:300,img:"https://images.unsplash.com/photo-1560869713-7d0a29430803?w=700"},
+ {id:"fringe",cat:"Hair Care",name:"Fringe / Front Hair Cut",price:150,img:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700"},
+ {id:"ucut",cat:"Hair Care",name:"U Cut / Straight Cut",price:350,img:"https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=700"},
+ {id:"layer",cat:"Hair Care",name:"Layer / Feather Cut",price:699,img:"https://images.unsplash.com/photo-1562322140-8baeececf3df?w=700"},
+ {id:"hairspa",cat:"Hair Care",name:"Hair Spa",price:1000,img:"https://images.unsplash.com/photo-1517832606294-6b7b9b5b2b1d?w=700"},
+ {id:"eyebrow",cat:"Threading & Face Grooming",name:"Eyebrow Threading",price:50,img:"https://images.unsplash.com/photo-1583001931096-959e9a1a6223?w=700"},
+ {id:"upperlip",cat:"Threading & Face Grooming",name:"Upper Lip Threading",price:40,img:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=700"},
+ {id:"fullface",cat:"Threading & Face Grooming",name:"Full Face Threading",price:150,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
+ {id:"cleanup",cat:"Skin Care & Facials",name:"Basic Clean-up",price:600,img:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=700"},
+ {id:"fruitfacial",cat:"Skin Care & Facials",name:"Fruit Facial",price:850,img:"https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=700"},
+ {id:"basicfacial",cat:"Skin Care & Facials",name:"Basic Facial",price:699,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
+ {id:"herbal",cat:"Skin Care & Facials",name:"Herbal Facial",price:1100,img:"https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=700"},
+ {id:"goldfacial",cat:"Skin Care & Facials",name:"Gold Facial",price:2299,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
+ {id:"underarm",cat:"Waxing",name:"Underarm Waxing",price:200,img:"https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?w=700"},
+ {id:"halfarms",cat:"Waxing",name:"Half Arms Waxing",price:300,img:"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=700"},
+ {id:"fullarms",cat:"Waxing",name:"Full Arms Waxing",price:450,img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700"},
+ {id:"fulllegs",cat:"Waxing",name:"Full Legs Waxing",price:650,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
+ {id:"nailcut",cat:"Nail Care, Manicure & Pedicure",name:"Nail Cutting & Filing",price:150,img:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=700"},
+ {id:"nailpolish",cat:"Nail Care, Manicure & Pedicure",name:"Nail Polish",price:150,img:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=700"},
+ {id:"manicure",cat:"Nail Care, Manicure & Pedicure",name:"Basic Manicure",price:500,img:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=700"},
+ {id:"pedicure",cat:"Nail Care, Manicure & Pedicure",name:"Basic Pedicure",price:800,img:"https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=700"},
+ {id:"party",cat:"Makeup & Bridal",name:"Party Makeup",price:3500,img:"https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=700"},
+ {id:"hd",cat:"Makeup & Bridal",name:"HD Makeup",price:12000,img:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700"},
+ {id:"bridal",cat:"Makeup & Bridal",name:"Bridal Makeup",price:15000,img:"https://images.unsplash.com/photo-1519741497674-611481863552?w=700"},
+ {id:"saree",cat:"Makeup & Bridal",name:"Saree Draping",price:700,img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=700"},
+ {id:"headmassage",cat:"Massage & Relaxation",name:"Head Massage",price:500,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
+ {id:"footmassage",cat:"Massage & Relaxation",name:"Foot Massage",price:200,img:"https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=700"}
 ];
+const categories=[...new Set(services.map(s=>s.cat))];
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+const chat=document.getElementById("chatBody");
 
-const categories = ["All Services","Hair Care","Threading & Face Grooming","Skin Care & Facials","Waxing","Nail Care, Manicure & Pedicure","Makeup & Bridal","Massage & Relaxation"];
-let activeCategory = "All Services";
-let selectedService = null;
-let tamil = false;
-
-function money(n){return "₹"+Number(n).toLocaleString("en-IN");}
-
-
-const faq = {
-  greeting:"Hello! 🌸 Welcome to BeautyBot by Iniyan AI Creatives. I'm your beauty assistant. I can help you explore services, check listed prices, find services within your budget and request an appointment. What would you like to know?",
-  thanks:"You're welcome! 🌸 Would you like to explore another service or request an appointment?",
-  services:"We offer Hair Care, Threading & Face Grooming, Skin Care & Facials, Waxing, Nail Care, Makeup & Bridal, and Massage & Relaxation. I've displayed the full catalogue below. Choose a category or search for a service.",
-  booking:"To request an appointment, tap Book on a service card. Enter your name, mobile number, date and time slot, then tap Send Booking on WhatsApp. WhatsApp opens with a prepared message; you must press Send. The owner will confirm availability.",
-  timings:"Working hours: Monday–Saturday, 9:00 AM–8:00 PM; Sunday, 10:00 AM–2:00 PM. Time slots are available every 30 minutes within these hours. A selected slot is only a request until the owner confirms it.",
-  location:"The parlour's address and map link have not been added to this demo. Please contact the owner for the exact location.",
-  payment:"Payment methods and advance-payment rules have not been configured in this demo. Please confirm payment details directly with the parlour.",
-  offers:"No current offer has been added to this demo catalogue. Please ask the parlour owner about active offers and combo packages.",
-  cancel:"Cancellation, rescheduling and refund policies have not been configured. Please contact the parlour owner before changing or cancelling an appointment.",
-  confirm:"Your appointment is not automatically confirmed when you send the WhatsApp message. The parlour owner must reply and confirm the date and time.",
-  fallback:"I can help with services, prices, budget suggestions, working hours and appointment requests. Try “eyebrow price”, “nail cutting”, “haircut”, “show all services” or “book appointment”."
-};
-
-function addChatMessage(text,type="bot"){
-  const area=document.getElementById("conversation");
-  const msg=document.createElement("div");
-  msg.className="chat-message "+type;
-  msg.textContent=text;
-  area.appendChild(msg);
-  msg.scrollIntoView({behavior:"smooth",block:"nearest"});
+function addMessage(text,who="bot"){
+ const el=document.createElement("div");el.className="message "+who;el.textContent=text;chat.appendChild(el);scrollChat();
 }
-function quickQuestion(text){
-  document.getElementById("questionInput").value=text;
-  sendQuestion();
+function addHTML(html){const wrap=document.createElement("div");wrap.innerHTML=html;chat.appendChild(wrap);scrollChat();}
+function scrollChat(){chat.scrollTop=chat.scrollHeight;}
+function showCatalogue(list,title="Our Services"){
+ addMessage((tamil?"இதோ ":"Here is ")+title+":");
+ const cards=list.map(s=>`<article class="service-card">
+  <img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.src='https://placehold.co/600x400/f8e8ee/78415f?text=Beauty+Service'">
+  <div class="service-info"><div class="service-name">${s.name}</div><div class="service-price">${money(s.price)}</div>
+  <button class="book-btn" onclick="openBooking('${s.id}')">${tamil?"முன்பதிவு":"Book"}</button></div></article>`).join("");
+ addHTML(`<div class="catalogue">${cards}</div><div class="small-note">${tamil?"காட்டப்பட்டுள்ளவை மாதிரி பட்டியல் விலைகள். முன்பதிவு அனுப்பிய பிறகு நிலையம் நேரத்தை உறுதிப்படுத்தும்.":"Prices shown are demo catalogue prices. The parlour confirms the appointment after receiving your WhatsApp request."}</div>`);
 }
-function showCategoryFor(category){
-  activeCategory=category;
-  renderCategories();
-  renderCatalog();
+function showAll(){showCatalogue(services,"Full Service Catalogue");}
+function showCategory(cat){showCatalogue(services.filter(s=>s.cat===cat),cat);}
+function findService(q){
+ const aliases={
+  "nail cutting":"nailcut","nail cut":"nailcut","nail trim":"nailcut","nails":"nailcut",
+  "eyebrow":"eyebrow","brow":"eyebrow","threading":"eyebrow",
+  "hair coloring":"haircolour","hair colouring":"haircolour","hair color":"haircolour","hair colour":"haircolour","colouring":"haircolour","coloring":"haircolour","dye":"haircolour",
+  "haircut":"haircut","hair cut":"haircut","fringe":"fringe","front cut":"fringe","u cut":"ucut","straight cut":"ucut","layer cut":"layer","feather cut":"layer",
+  "fruit facial":"fruitfacial","facial":"basicfacial","gold facial":"goldfacial","clean up":"cleanup","cleanup":"cleanup",
+  "waxing":"underarm","underarm":"underarm","manicure":"manicure","pedicure":"pedicure","nail polish":"nailpolish",
+  "party makeup":"party","hd makeup":"hd","bridal makeup":"bridal","saree draping":"saree","head massage":"headmassage","foot massage":"footmassage"
+ };
+ const keys=Object.keys(aliases).sort((a,b)=>b.length-a.length);
+ for(const k of keys)if(q.includes(k))return aliases[k];
+ return null;
 }
-function normalizeQuestion(value){
-  return value.toLowerCase()
-    .replace(/[.,!?₹]/g," ")
-    .replace(/\s+/g," ")
-    .trim();
+function budgetFrom(q){const m=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|budget\s*(?:is\s*)?(?:₹|rs\.?)?\s*(\d{2,6})/i);return m?Number(m[1]||m[2]):null}
+function openBooking(id){
+ const s=services.find(x=>x.id===id);if(!s)return;selectedService=s;
+ addMessage((tamil?"முன்பதிவு தேர்வு: ":"Appointment selected: ")+s.name+" — "+money(s.price));
+ const today=new Date();const minDate=localDate(today);
+ addHTML(`<div class="form-card" id="bookingForm">
+  <div class="form-title">📅 ${tamil?"முன்பதிவு விவரங்கள்":"Appointment Details"}</div>
+  <div><strong style="font-size:12px;color:var(--plum)">${s.name} · ${money(s.price)}</strong></div>
+  <label for="custName">${tamil?"உங்கள் பெயர்":"Your name"}</label><input id="custName" maxlength="60" placeholder="Enter your name">
+  <label for="custPhone">${tamil?"மொபைல் எண்":"Mobile number"}</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+  <div class="form-grid">
+   <div><label for="apptDate">${tamil?"தேதி":"Appointment date"}</label><input id="apptDate" type="date" min="${minDate}" value="${minDate}" onchange="refreshSlots()"></div>
+   <div><label for="apptTime">${tamil?"நேரம்":"Available time slot"}</label><select id="apptTime"></select></div>
+  </div>
+  <div class="small-note" id="slotNote">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM · Slots every 30 minutes. Past slots are hidden.</div>
+  <button class="primary" onclick="sendBooking()">Send Booking on WhatsApp</button>
+  <div class="small-note">WhatsApp opens with your details filled in. Please press Send manually. This is an appointment request, not a confirmed booking.</div>
+ </div>`);
+ refreshSlots();scrollChat();
 }
-
-const serviceAliases = [
-  {name:"Nail Cutting & Filing", aliases:["nail cutting","nail cut","nai cut","nailcut","nai cutting","cut nails","cutting nails","nail filing","nails cut"]},
-  {name:"Eyebrow Threading", aliases:["eyebrow","eyebrows","brow threading","eyebrow threading"]},
-  {name:"Upper Lip Threading", aliases:["upper lip","lip threading"]},
-  {name:"Full Face Threading", aliases:["full face threading","face threading"]},
-  {name:"Fringe / Front Hair Cut", aliases:["fringe cut","front hair cut","front cut"]},
-  {name:"Haircut – Basic", aliases:["haircut","hair cut","basic haircut","hair cutting"]},
-  {name:"U Cut / Straight Cut", aliases:["u cut","straight cut"]},
-  {name:"Layer / Feather Cut", aliases:["layer cut","feather cut"]},
-  {name:"Hair Spa", aliases:["hair spa"]},
-  {name:"Nail Polish", aliases:["nail polish"]},
-  {name:"Basic Manicure", aliases:["manicure"]},
-  {name:"Basic Pedicure", aliases:["pedicure"]},
-  {name:"Basic Clean-up", aliases:["clean up","cleanup","basic cleanup"]},
-  {name:"Fruit Facial", aliases:["fruit facial"]},
-  {name:"Basic Facial", aliases:["basic facial"]},
-  {name:"Herbal Facial", aliases:["herbal facial"]},
-  {name:"Gold Facial", aliases:["gold facial"]},
-  {name:"Underarm Waxing", aliases:["underarm waxing","underarm wax"]},
-  {name:"Half Arms Waxing", aliases:["half arms waxing","half arm wax"]},
-  {name:"Full Arms Waxing", aliases:["full arms waxing","full arm wax"]},
-  {name:"Full Legs Waxing", aliases:["full legs waxing","full leg wax"]},
-  {name:"Party Makeup", aliases:["party makeup"]},
-  {name:"HD Makeup", aliases:["hd makeup"]},
-  {name:"Bridal Makeup", aliases:["bridal makeup","bridal"]},
-  {name:"Saree Draping", aliases:["saree draping","saree"]},
-  {name:"Head Massage", aliases:["head massage"]},
-  {name:"Foot Massage", aliases:["foot massage"]}
-];
-
-function findRequestedService(q){
-  // Match specific multi-word service aliases first. Avoid generic words such as "cut"
-  // matching an unrelated service like Fringe / Front Hair Cut.
-  for(const entry of serviceAliases){
-    if(entry.aliases.some(alias=>q.includes(alias))){
-      return services.find(s=>s.name===entry.name) || null;
-    }
-  }
-  return null;
-}
-
-function extractBudget(q){
-  // Accept: budget 500, budget is 500, ₹500, Rs. 500, 500 rupees.
-  const patterns=[
-    /(?:budget|within|under|below|less than|பட்ஜெட்)\s*(?:is|of|:|ரூபாய்)?\s*(?:₹|rs\.?\s*)?(\d{1,6})/i,
-    /(?:₹|rs\.?\s*)(\d{1,6})/i,
-    /(\d{1,6})\s*(?:rs\.?|rupees?)/i
-  ];
-  for(const pattern of patterns){const m=q.match(pattern);if(m)return Number(m[1]);}
-  return null;
-}
-function requestedCategory(q){
-  if(/make.?up|bridal|bride|wedding|saree|மேக்கப்|மணப்பெண்/.test(q))return "Makeup & Bridal";
-  if(/facial|skin|clean.?up|சருமம்|ஃபேஷியல்/.test(q))return "Skin Care & Facials";
-  if(/nail|manicure|pedicure|நகம்|நக வெட்ட/.test(q))return "Nail Care, Manicure & Pedicure";
-  if(/eyebrow|thread|புருவம்|த்ரெடிங்/.test(q))return "Threading & Face Grooming";
-  if(/hair|haircut|hair cut|முடி|ஹேர்/.test(q))return "Hair Care";
-  if(/wax/.test(q))return "Waxing";
-  if(/massage|relax|மசாஜ்/.test(q))return "Massage & Relaxation";
-  return null;
-}
-function sendQuestion(){
-  const input=document.getElementById("questionInput");
-  const raw=input.value.trim();
-  if(!raw)return;
-  input.value="";
-  addChatMessage(raw,"user");
-  const q=normalizeQuestion(raw);
-  const budget=extractBudget(q);
-  const hasBudgetIntent=budget!==null && /(budget|within|under|below|less than|₹|rs|rupee|பட்ஜெட்)/i.test(q);
-  const service=findRequestedService(q);
-  const category=requestedCategory(q);
-  let answer="";
-
-  if(/^(hi|hello|hey|வணக்கம்|ஹலோ)\b/.test(q)){
-    answer=faq.greeting;
-  } else if(/thank|thanks|நன்றி/.test(q)){
-    answer=faq.thanks;
-  } else if(/colour|color|hair dye|hair coloring|hair colouring/.test(q)){
-    showCategoryFor("Hair Care");
-    answer="Hair colouring is not included in the current demo price catalogue. Please contact the parlour owner on WhatsApp to check whether hair colouring is available and to confirm its price. I've opened Hair Care below.";
-  } else if(hasBudgetIntent && service){
-    if(service.price<=budget){
-      const otherMatches=services.filter(s=>s.category===service.category && s.price<=budget && s.name!==service.name);
-      const visible=[service,...otherMatches];
-      renderCatalog(visible,`Within ${money(budget)} Budget`);
-      answer=`${service.name} is ${money(service.price)}, so it is within your ${money(budget)} budget.`+
-        (otherMatches.length?` You can also consider:\n${otherMatches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}`:"")+"\n\nI've shown only matching services below. Tap Book to request an appointment.";
-    }else{
-      const alternatives=services.filter(s=>s.category===service.category && s.price<=budget);
-      if(alternatives.length) renderCatalog(alternatives,`Alternatives Within ${money(budget)}`);
-      else showCategoryFor(service.category);
-      answer=`${service.name} is listed at ${money(service.price)}, which is ${money(service.price-budget)} above your ${money(budget)} budget.`+
-        (alternatives.length?`\n\nAlternatives within your budget:\n${alternatives.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}`:" There are no listed alternatives in this category within your budget.")+"\n\nI've shown the available options below.";
-    }
-  } else if(hasBudgetIntent && category){
-    const matches=services.filter(s=>s.category===category && s.price<=budget);
-    if(matches.length) renderCatalog(matches,`${category} Within ${money(budget)}`);
-    else showCategoryFor(category);
-    if(matches.length){
-      answer=`Your budget is ${money(budget)}. These ${category} services are within your budget:\n\n${matches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}\n\nChoose Book on a service card to request an appointment.`;
-    }else{
-      const options=services.filter(s=>s.category===category).sort((a,b)=>a.price-b.price);
-      answer=`Your budget is ${money(budget)}, but no listed ${category} service is available within that amount. The lowest listed option is ${options[0].name} at ${money(options[0].price)}. I've opened the category so you can compare the prices.`;
-    }
-  } else if(hasBudgetIntent){
-    const matches=services.filter(s=>s.price<=budget);
-    if(matches.length) renderCatalog(matches,`Services Within ${money(budget)} Budget`);
-    answer=matches.length
-      ?`Services within your ${money(budget)} budget:\n\n${matches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}\n\nI've shown only services within your budget. Choose Book on a service card to request an appointment.`
-      :`I couldn't find a listed service at or below ${money(budget)}. Try a higher budget or ask for all services.`;
-  } else if(service){
-    showCategoryFor(service.category);
-    if(service.name==="Nail Cutting & Filing" && /nai|nail/.test(q)){
-      answer=`Nail Care catalogue:\n\n• Nail Cutting & Filing — ${money(150)}\n• Nail Polish — ${money(150)}\n• Basic Manicure — ${money(500)}\n• Basic Pedicure — ${money(800)}\n\nNail Cutting & Filing is ${money(service.price)}. Tap Book on the service card to request an appointment.`;
-    }else{
-      answer=`${service.name} is listed at ${money(service.price)}.\n\nI've opened the ${service.category} catalogue below. Tap Book on this service card to choose your appointment date and time.`;
-    }
-    setTimeout(()=>{
-      const card=[...document.querySelectorAll(".service-card")].find(c=>c.textContent.includes(service.name));
-      if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
-    },120);
-  } else if(category){
-    showCategoryFor(category);
-    if(category==="Skin Care & Facials" && /wedding|marriage|function|occasion|next week/.test(q)){
-      answer="Congratulations on the upcoming wedding! 🌸 Here are the facial and skin-care options to explore before the event. Please check with the parlour about which treatment and timing are suitable for you.";
-    }else{
-      answer=`Here is the ${category} catalogue. Browse the service photos and listed prices below, then tap Book to request an appointment.`;
-    }
-  } else if(/all services|show.*services|services|catalog|catalogue|சேவைகள்|அனைத்து சேவை/.test(q)){
-    showCategoryFor("All Services");answer=faq.services;
-  } else if(/book|appointment|slot|முன்பதிவு/.test(q)){
-    answer=faq.booking;showCategoryFor("All Services");
-  } else if(/time|timing|hours|open|close|வேலை நேரம்|திறந்திருக்கும்/.test(q)) answer=faq.timings;
-  else if(/where|location|address|map|எங்கே|முகவரி/.test(q)) answer=faq.location;
-  else if(/pay|payment|cash|upi|card|advance|கட்டணம்|பணம்/.test(q)) answer=faq.payment;
-  else if(/offer|discount|combo|சலுகை/.test(q)) answer=faq.offers;
-  else if(/cancel|reschedule|refund|ரத்து|மாற்ற/.test(q)) answer=faq.cancel;
-  else if(/confirm|confirmed|is it booked|booking done|உறுதியா/.test(q)) answer=faq.confirm;
-  else if(/price|cost|rate|விலை|எவ்வளவு/.test(q)){
-    showCategoryFor("All Services");
-    answer="Here is the full listed price catalogue. Search for a service name or choose a category. Tell me your budget and the service category, and I can filter the options for you.";
-  } else answer=faq.fallback;
-
-  setTimeout(()=>addChatMessage(answer,"bot"),180);
-}
-function renderCategories(){ /* Categories are shown only when a customer asks to browse. */ }
-
-function renderCatalog(listOverride=null,titleOverride=null){
-  const list=Array.isArray(listOverride)?listOverride:services.filter(s=>(activeCategory==="All Services"||s.category===activeCategory));
-  const area=document.getElementById("conversation");
-  const wrap=document.createElement("div");
-  wrap.className="catalogue-in-chat";
-  const heading=document.createElement("h4");
-  heading.textContent=titleOverride || (activeCategory==="All Services"?"Our Services":activeCategory);
-  wrap.appendChild(heading);
-  if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No matching service found.";wrap.appendChild(empty);}
-  else{
-    const grid=document.createElement("div");grid.className="grid";
-    list.forEach(s=>{
-      const card=document.createElement("article");card.className="service-card";
-      const img=document.createElement("img");img.src=s.img;img.alt=s.name;img.loading="lazy";
-      img.onerror=()=>{img.src="https://placehold.co/600x400/f8e8ee/78415f?text=Beauty+Service";};
-      const info=document.createElement("div");info.className="service-info";
-      const name=document.createElement("strong");name.textContent=s.name;
-      const row=document.createElement("div");row.className="price-row";
-      const price=document.createElement("span");price.className="price";price.textContent=money(s.price);
-      const btn=document.createElement("button");btn.className="enquire";btn.type="button";btn.textContent="Book";btn.onclick=()=>openBooking(s);
-      row.append(price,btn);info.append(name,row);card.append(img,info);grid.appendChild(card);
-    });
-    wrap.appendChild(grid);
-  }
-  const note=document.createElement("p");note.className="note";note.textContent="Listed demo prices. Please confirm appointment availability with the parlour owner.";wrap.appendChild(note);
-  area.appendChild(wrap);
-  wrap.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-
-function openBooking(service){
-  selectedService=service;
-  document.getElementById("selectedService").textContent=service.name+" · "+money(service.price);
-  document.getElementById("bookingPanel").classList.remove("hidden");
-  document.getElementById("bookingPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
-  refreshSlots();
-}
-function closeBooking(){document.getElementById("bookingPanel").classList.add("hidden");}
-function localDateString(d){
-  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
-  return `${y}-${m}-${day}`;
-}
-function formatTime(total){
-  const h=Math.floor(total/60),m=total%60,ampm=h>=12?"PM":"AM",hour=((h+11)%12)+1;
-  return `${hour}:${String(m).padStart(2,"0")} ${ampm}`;
-}
+function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
 function refreshSlots(){
-  const dateInput=document.getElementById("appointmentDate");
-  const today=new Date();
-  dateInput.min=localDateString(today);
-  if(!dateInput.value)dateInput.value=localDateString(today);
-  const date=new Date(dateInput.value+"T12:00:00");
-  const day=date.getDay();
-  const start=day===0?10*60:9*60;
-  const end=day===0?14*60:20*60;
-  const select=document.getElementById("appointmentTime");
-  const previous=select.value;
-  select.innerHTML="";
-  const first=document.createElement("option");first.value="";first.textContent="Choose a time";select.append(first);
-  for(let t=start;t<end;t+=30){
-    const opt=document.createElement("option");opt.value=formatTime(t);opt.textContent=formatTime(t);select.append(opt);
-  }
-  if([...select.options].some(o=>o.value===previous))select.value=previous;
-  document.getElementById("slotHelp").textContent=day===0
-    ?"Sunday working hours: 10:00 AM–2:00 PM · Slots every 30 minutes."
-    :"Monday–Saturday working hours: 9:00 AM–8:00 PM · Slots every 30 minutes.";
+ const dateEl=document.getElementById("apptDate"),sel=document.getElementById("apptTime");if(!dateEl||!sel)return;
+ const parts=dateEl.value.split("-").map(Number);if(parts.length!==3)return;
+ const chosen=new Date(parts[0],parts[1]-1,parts[2]);const day=chosen.getDay();
+ const start=day===0?10*60:9*60,end=day===0?14*60:20*60;
+ const now=new Date(),same=localDate(now)===dateEl.value;
+ sel.innerHTML="";
+ for(let mins=start;mins<=end-30;mins+=30){
+  if(same && mins<=now.getHours()*60+now.getMinutes())continue;
+  const h=Math.floor(mins/60),m=mins%60,ampm=h>=12?"PM":"AM",label=`${h%12||12}:${String(m).padStart(2,"0")} ${ampm}`;
+  const opt=document.createElement("option");opt.value=label;opt.textContent=label;sel.appendChild(opt);
+ }
+ if(!sel.options.length){const o=document.createElement("option");o.value="";o.textContent="No slots available — choose another date";sel.appendChild(o);sel.disabled=true}
+ else sel.disabled=false;
+ const note=document.getElementById("slotNote");
+ if(day===0)note.textContent="Sunday working hours: 10:00 AM–2:00 PM · Slots every 30 minutes.";
+ else note.textContent="Monday–Saturday working hours: 9:00 AM–8:00 PM · Slots every 30 minutes.";
+ if(same && !sel.options.length)note.textContent+=" Today's working slots have ended. Please choose another date.";
 }
-document.getElementById("appointmentDate").addEventListener("change",refreshSlots);
-
 function sendBooking(){
-  const name=document.getElementById("customerName").value.trim();
-  const phone=document.getElementById("customerPhone").value.trim();
-  const date=document.getElementById("appointmentDate").value;
-  const time=document.getElementById("appointmentTime").value;
-  if(!selectedService){alert("Please select a service first.");return;}
-  if(!name){alert("Please enter your name.");return;}
-  if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return;}
-  if(!date||!time){alert("Please select an appointment date and time slot.");return;}
-  const dateText=new Date(date+"T12:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
-  const message=
-`Hello Iniyan AI Creatives,
-
-I would like to request an appointment.
-
-Name: ${name}
-Mobile: ${phone}
-Service: ${selectedService.name}
-Price: ${money(selectedService.price)}
-Preferred date: ${dateText}
-Preferred time: ${time}
-
-Please confirm whether this slot is available. Thank you.`;
-  const url="https://wa.me/"+OWNER_WHATSAPP+"?text="+encodeURIComponent(message);
-  window.open(url,"_blank","noopener,noreferrer");
+ const s=selectedService,name=document.getElementById("custName")?.value.trim(),phone=document.getElementById("custPhone")?.value.trim(),date=document.getElementById("apptDate")?.value,time=document.getElementById("apptTime")?.value;
+ if(!s)return;
+ if(!name){alert("Please enter your name.");return}
+ if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return}
+ if(!date||!time){alert("Please select an available appointment date and time.");return}
+ const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${date}\nPreferred time: ${time}\n\nPlease confirm availability.`;
+ window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+ addMessage("Your WhatsApp booking message is ready. Please press Send in WhatsApp. The parlour will confirm the appointment.");
 }
+function answer(q){
+ const low=q.toLowerCase().replace(/[?!.,]/g," ").replace(/\s+/g," ").trim();
+ const budget=budgetFrom(low);
+ const match=findService(low);
 
+ if(/^(hi|hello|hey|வணக்கம்|ஹாய்)\b/.test(low)){addMessage("Hello! Welcome to BeautyBot 🌸 How can I help you today? Ask about a service, price, budget, catalogue or appointment.");return}
+ if(/working hours|opening hours|timing|time|open today|closing time|நேரம்|திறந்திருக்/.test(low)){
+  addMessage("Working hours:\nMonday–Saturday: 9:00 AM–8:00 PM\nSunday: 10:00 AM–2:00 PM\nAppointments are available in 30-minute slots. Slots already passed today are not shown.");return
+ }
+ if(/how to book|book appointment|appointment|booking|முன்பதிவு/.test(low)){
+  addMessage("To request an appointment, choose a service card from the catalogue and tap Book. Enter your name, mobile number, date and an available time slot, then tap Send Booking on WhatsApp. Press Send in WhatsApp. The parlour owner will confirm availability.");showAll();return
+ }
+ if(/all services|show services|catalogue|catalog|எல்லா சேவை|அனைத்து சேவை/.test(low)){showAll();return}
+ if(/price list|all prices|prices|விலை பட்டியல்|விலைகள்/.test(low)){showAll();return}
+ if(/offer|discount|சலுகை/.test(low)){addMessage("Please contact the parlour owner on WhatsApp for current offers and combo discounts. Offers may change.");return}
+ if(/address|location|where are you|map|இடம்|முகவரி/.test(low)){addMessage("Please ask the parlour owner for the exact location and Google Maps link. This demo does not have a confirmed parlour address.");return}
+ if(/contact|phone number|whatsapp number/.test(low)){addMessage("Use the WhatsApp booking button on a service card to send your appointment request to the parlour owner.");return}
+ if(/colour|color|dye|highlights/.test(low)){
+  addMessage("Hair colouring is not yet included in this demo price catalogue. Please contact the parlour owner for available colouring options and a quote.");return
+ }
+ if(budget!==null && /budget|within|under|below|rs|rupee|₹/.test(low)){
+  const filtered=services.filter(s=>s.price<=budget);
+  addMessage(`Services within your ₹${budget} budget:\n${filtered.length?filtered.map(s=>`• ${s.name} — ${money(s.price)}`).join("\n"):"No listed service is within this budget."}\n\n${filtered.length?"Choose Book on a service card below to request an appointment.":"You can ask for a lower-cost service or a different budget."}`);
+  if(filtered.length)showCatalogue(filtered,`Services within ${money(budget)}`);return
+ }
+ if(match==="haircolour"){addMessage("Hair colouring is not yet included in this demo price catalogue. Please contact the parlour owner for available options and a quote.");return}
+ if(match){
+  const s=services.find(x=>x.id===match);
+  if(s){addMessage(`${s.name} is listed at ${money(s.price)}. I've displayed the matching service card below. Tap Book to choose your appointment date and time.`);showCatalogue([s],s.cat);return}
+ }
+ const cat=categories.find(c=>{
+  const words=c.toLowerCase().split(/[ &]+/).filter(w=>w.length>3);
+  return words.some(w=>low.includes(w)) || (c.startsWith("Nail")&&/nail|mani|pedi/.test(low)) ||
+   (c.startsWith("Threading")&&/thread|eyebrow|upper lip/.test(low)) ||
+   (c.startsWith("Makeup")&&/makeup|bridal|bride|saree/.test(low)) ||
+   (c.startsWith("Skin")&&/skin|facial|cleanup|clean up/.test(low)) ||
+   (c==="Hair Care"&&/hair|cutting|haircut/.test(low));
+ });
+ if(cat){addMessage(`I've opened the ${cat} catalogue. You can view the photos and prices below.`);showCategory(cat);return}
+ addMessage("I can help with our service catalogue, individual prices, budget suggestions, working hours and appointment requests. Try asking “nail cutting price”, “eyebrow”, “facial under ₹750”, “haircut”, “show all services” or “book appointment”.");
+}
+function sendMessage(){
+ const input=document.getElementById("userInput"),text=input.value.trim();if(!text)return;
+ addMessage(text,"user");input.value="";answer(text);
+}
+document.getElementById("userInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
 function toggleLanguage(){
-  tamil=!tamil;
-  document.getElementById("langBtn").textContent=tamil?"English":"தமிழ்";
-  document.getElementById("welcome").innerHTML=tamil
-    ?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸<br>நான் உங்கள் அழகு உதவியாளர். சேவைகள், விலை, பட்ஜெட், வேலை நேரம் அல்லது முன்பதிவு பற்றி கேளுங்கள்."
-    :"Hello! Welcome to BeautyBot 🌸<br>I'm your beauty assistant. Ask me about services, prices, budget, working hours or appointments.";
-  document.getElementById("questionInput").placeholder=tamil
-    ?"புருவம் விலை, நக வெட்டுதல், பட்ஜெட் ₹200 என்று கேளுங்கள்..."
-    :"Ask: eyebrow price, nail cutting, budget ₹200...";
+ tamil=!tamil;document.getElementById("langBtn").textContent=tamil?"English":"தமிழ்";
+ document.getElementById("userInput").placeholder=tamil?"சேவை, விலை, பட்ஜெட் அல்லது முன்பதிவு பற்றி கேளுங்கள்...":"Ask about eyebrow, nail cutting, budget ₹200...";
+ document.getElementById("welcomeMessage").textContent=tamil?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸\nசேவைகள், விலை, பட்ஜெட், வேலை நேரம் அல்லது முன்பதிவு பற்றி கேளுங்கள். வகை வாரியான பட்டியலையும் கேட்கலாம்.":"Hello! Welcome to BeautyBot 🌸\nI'm your beauty assistant. Ask me about services, prices, budget, working hours or appointments. You can also ask for a catalogue by category.";
 }
-
-refreshSlots();
 </script>
 </body>
 </html>
