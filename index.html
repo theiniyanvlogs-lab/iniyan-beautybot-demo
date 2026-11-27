@@ -15,7 +15,7 @@ body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:lin
 .topbar{height:70px;background:rgba(255,255,255,.88);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
 .brand{font-family:Georgia,serif;font-size:25px;color:var(--plum);line-height:1}
 .brand small{display:block;font:8px Arial,sans-serif;letter-spacing:3px;color:#b88759;margin-top:6px}
-.lang{border:1px solid var(--line);background:white;color:var(--plum);padding:9px 18px;border-radius:24px;cursor:pointer}
+.lang{border:1px solid var(--line);background:white;color:var(--plum);padding:9px 18px;border-radius:24px;cursor:default}
 .layout{max-width:1180px;margin:34px auto;padding:0 20px;display:grid;grid-template-columns:minmax(260px,.82fr) minmax(420px,1.18fr);gap:42px;align-items:center}
 .hero{padding:20px 0}
 .eyebrow{font-size:10px;letter-spacing:4px;color:#bd8b52;font-weight:700}
@@ -68,7 +68,7 @@ body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:lin
 <body>
 <header class="topbar">
   <div class="brand">BeautyBot<small>BY INIYAN AI CREATIVES</small></div>
-  <button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">தமிழ்</button>
+  <div class="lang" aria-label="Language">English</div>
 </header>
 
 <main class="layout">
@@ -101,7 +101,6 @@ I'm your beauty assistant. Ask me about services, prices, budget, working hours 
 <script>
 /* Demo owner WhatsApp number: +91 72008 93968. Change this number for each parlour. */
 const OWNER_WHATSAPP = "917200893968";
-let tamil = false;
 let selectedService = null;
 
 const services = [
@@ -143,12 +142,12 @@ function addMessage(text,who="bot"){
 function addHTML(html){const wrap=document.createElement("div");wrap.innerHTML=html;chat.appendChild(wrap);scrollChat();}
 function scrollChat(){chat.scrollTop=chat.scrollHeight;}
 function showCatalogue(list,title="Our Services"){
- addMessage((tamil?"இதோ ":"Here is ")+title+":");
+ addMessage("Here is "+title+":");
  const cards=list.map(s=>`<article class="service-card">
   <img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.src='https://placehold.co/600x400/f8e8ee/78415f?text=Beauty+Service'">
   <div class="service-info"><div class="service-name">${s.name}</div><div class="service-price">${money(s.price)}</div>
-  <button class="book-btn" onclick="openBooking('${s.id}')">${tamil?"முன்பதிவு":"Book"}</button></div></article>`).join("");
- addHTML(`<div class="catalogue">${cards}</div><div class="small-note">${tamil?"காட்டப்பட்டுள்ளவை மாதிரி பட்டியல் விலைகள். முன்பதிவு அனுப்பிய பிறகு நிலையம் நேரத்தை உறுதிப்படுத்தும்.":"Prices shown are demo catalogue prices. The parlour confirms the appointment after receiving your WhatsApp request."}</div>`);
+  <button class="book-btn" onclick="openBooking('${s.id}')">Book</button></div></article>`).join("");
+ addHTML(`<div class="catalogue">${cards}</div><div class="small-note">Prices shown are demo catalogue prices. The parlour confirms the appointment after receiving your WhatsApp request.</div>`);
 }
 function showAll(){showCatalogue(services,"Full Service Catalogue");}
 function showCategory(cat){showCatalogue(services.filter(s=>s.cat===cat),cat);}
@@ -169,16 +168,16 @@ function findService(q){
 function budgetFrom(q){const m=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|budget\s*(?:is\s*)?(?:₹|rs\.?)?\s*(\d{2,6})/i);return m?Number(m[1]||m[2]):null}
 function openBooking(id){
  const s=services.find(x=>x.id===id);if(!s)return;selectedService=s;
- addMessage((tamil?"முன்பதிவு தேர்வு: ":"Appointment selected: ")+s.name+" — "+money(s.price));
+ addMessage("Appointment selected: "+s.name+" — "+money(s.price));
  const today=new Date();const minDate=localDate(today);
  addHTML(`<div class="form-card" id="bookingForm">
-  <div class="form-title">📅 ${tamil?"முன்பதிவு விவரங்கள்":"Appointment Details"}</div>
+  <div class="form-title">📅 Appointment Details</div>
   <div><strong style="font-size:12px;color:var(--plum)">${s.name} · ${money(s.price)}</strong></div>
-  <label for="custName">${tamil?"உங்கள் பெயர்":"Your name"}</label><input id="custName" maxlength="60" placeholder="Enter your name">
-  <label for="custPhone">${tamil?"மொபைல் எண்":"Mobile number"}</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+  <label for="custName">Your name</label><input id="custName" maxlength="60" placeholder="Enter your name">
+  <label for="custPhone">Mobile number</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
   <div class="form-grid">
-   <div><label for="apptDate">${tamil?"தேதி":"Appointment date"}</label><input id="apptDate" type="date" min="${minDate}" value="${minDate}" onchange="refreshSlots()"></div>
-   <div><label for="apptTime">${tamil?"நேரம்":"Available time slot"}</label><select id="apptTime"></select></div>
+   <div><label for="apptDate">Appointment date</label><input id="apptDate" type="date" min="${minDate}" value="${minDate}" onchange="refreshSlots()"></div>
+   <div><label for="apptTime">Available time slot</label><select id="apptTime"></select></div>
   </div>
   <div class="small-note" id="slotNote">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM · Slots every 30 minutes. Past slots are hidden.</div>
   <button class="primary" onclick="sendBooking()">Send Booking on WhatsApp</button>
@@ -262,11 +261,7 @@ function sendMessage(){
  addMessage(text,"user");input.value="";answer(text);
 }
 document.getElementById("userInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
-function toggleLanguage(){
- tamil=!tamil;document.getElementById("langBtn").textContent=tamil?"English":"தமிழ்";
- document.getElementById("userInput").placeholder=tamil?"சேவை, விலை, பட்ஜெட் அல்லது முன்பதிவு பற்றி கேளுங்கள்...":"Ask about eyebrow, nail cutting, budget ₹200...";
- document.getElementById("welcomeMessage").textContent=tamil?"வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸\nசேவைகள், விலை, பட்ஜெட், வேலை நேரம் அல்லது முன்பதிவு பற்றி கேளுங்கள். வகை வாரியான பட்டியலையும் கேட்கலாம்.":"Hello! Welcome to BeautyBot 🌸\nI'm your beauty assistant. Ask me about services, prices, budget, working hours or appointments. You can also ask for a catalogue by category.";
-}
+
 </script>
 </body>
 </html>
