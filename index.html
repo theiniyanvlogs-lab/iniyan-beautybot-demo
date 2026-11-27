@@ -204,20 +204,65 @@ function showCategoryFor(category){
   renderCategories();
   renderCatalog();
 }
+function normalizeQuestion(value){
+  return value.toLowerCase()
+    .replace(/[.,!?₹]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+const serviceAliases = [
+  {name:"Nail Cutting & Filing", aliases:["nail cutting","nail cut","cut nails","cutting nails","nail filing","nails cut"]},
+  {name:"Eyebrow Threading", aliases:["eyebrow","eyebrows","brow threading","eyebrow threading"]},
+  {name:"Upper Lip Threading", aliases:["upper lip","lip threading"]},
+  {name:"Full Face Threading", aliases:["full face threading","face threading"]},
+  {name:"Fringe / Front Hair Cut", aliases:["fringe cut","front hair cut","front cut"]},
+  {name:"Haircut – Basic", aliases:["haircut","hair cut","basic haircut","hair cutting"]},
+  {name:"U Cut / Straight Cut", aliases:["u cut","straight cut"]},
+  {name:"Layer / Feather Cut", aliases:["layer cut","feather cut"]},
+  {name:"Hair Spa", aliases:["hair spa"]},
+  {name:"Nail Polish", aliases:["nail polish"]},
+  {name:"Basic Manicure", aliases:["manicure"]},
+  {name:"Basic Pedicure", aliases:["pedicure"]},
+  {name:"Basic Clean-up", aliases:["clean up","cleanup","basic cleanup"]},
+  {name:"Fruit Facial", aliases:["fruit facial"]},
+  {name:"Basic Facial", aliases:["basic facial"]},
+  {name:"Herbal Facial", aliases:["herbal facial"]},
+  {name:"Gold Facial", aliases:["gold facial"]},
+  {name:"Underarm Waxing", aliases:["underarm waxing","underarm wax"]},
+  {name:"Half Arms Waxing", aliases:["half arms waxing","half arm wax"]},
+  {name:"Full Arms Waxing", aliases:["full arms waxing","full arm wax"]},
+  {name:"Full Legs Waxing", aliases:["full legs waxing","full leg wax"]},
+  {name:"Party Makeup", aliases:["party makeup"]},
+  {name:"HD Makeup", aliases:["hd makeup"]},
+  {name:"Bridal Makeup", aliases:["bridal makeup","bridal"]},
+  {name:"Saree Draping", aliases:["saree draping","saree"]},
+  {name:"Head Massage", aliases:["head massage"]},
+  {name:"Foot Massage", aliases:["foot massage"]}
+];
+
+function findRequestedService(q){
+  // Match specific multi-word service aliases first. Avoid generic words such as "cut"
+  // matching an unrelated service like Fringe / Front Hair Cut.
+  for(const entry of serviceAliases){
+    if(entry.aliases.some(alias=>q.includes(alias))){
+      return services.find(s=>s.name===entry.name) || null;
+    }
+  }
+  return null;
+}
+
 function sendQuestion(){
   const input=document.getElementById("questionInput");
   const raw=input.value.trim();
   if(!raw)return;
   input.value="";
   addChatMessage(raw,"user");
-  const q=raw.toLowerCase().replace(/[.,!?]/g," ");
-  const amount=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|(\d{2,6})\s*(?:rs|rupees?)/i);
-  const isBudget=amount && /(budget|within|under|below|less than|பட்ஜெட்)/i.test(q);
+  const q=normalizeQuestion(raw);
+  const amount=q.match(/(?:rs\.?|rupees?\s*)(\d{1,6})|(\d{1,6})\s*(?:rs|rupees?)/i);
+  const isBudget=Boolean(amount && /(budget|within|under|below|less than|பட்ஜெட்)/i.test(q));
   let answer="";
-  const service=services.find(s=>{
-    const words=s.name.toLowerCase().split(/[\s/&–-]+/).filter(w=>w.length>2);
-    return q.includes(s.name.toLowerCase()) || words.some(w=>q.includes(w) && /(price|cost|how much|want|need|book|rate|விலை|எவ்வளவு|வேண்டும்)/i.test(q));
-  });
+  const service=findRequestedService(q);
 
   if(isBudget){
     const budget=Number(amount[1]||amount[2]);
@@ -229,26 +274,50 @@ function sendQuestion(){
   } else if(service){
     showCategoryFor(service.category);
     answer=`${service.name} is listed at ${money(service.price)}.\n\nI've opened the ${service.category} catalogue below. Tap Book on this service card to choose your appointment date and time.`;
-    setTimeout(()=>{const card=[...document.querySelectorAll(".service-card")].find(c=>c.textContent.includes(service.name));if(card)card.scrollIntoView({behavior:"smooth",block:"center"});},100);
+    setTimeout(()=>{
+      const card=[...document.querySelectorAll(".service-card")].find(c=>c.textContent.includes(service.name));
+      if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
+    },120);
   } else if(/^(hi|hello|hey|வணக்கம்|ஹலோ)\b/.test(q)) answer=faq.greeting;
   else if(/thank|thanks|நன்றி/.test(q)) answer=faq.thanks;
-  else if(/all services|show.*services|services|catalog|catalogue|சேவைகள்|அனைத்து சேவை/.test(q)){showCategoryFor("All Services");answer=faq.services;}
-  else if(/hair|haircut|hair cut|முடி|ஹேர்/.test(q)){showCategoryFor("Hair Care");answer="Hair Care catalogue is shown below: basic haircut, fringe/front cut, U cut/straight cut, layer/feather cut and hair spa. Ask for a specific price or tap Book.";}
-  else if(/eyebrow|thread|புருவம்|த்ரெடிங்/.test(q)){showCategoryFor("Threading & Face Grooming");answer="Threading & Face Grooming: Eyebrow Threading ₹50, Upper Lip Threading ₹40 and Full Face Threading ₹150. The catalogue is shown below.";}
-  else if(/nail|manicure|pedicure|நகம்|நக வெட்ட/.test(q)){showCategoryFor("Nail Care, Manicure & Pedicure");answer="Nail Care: Nail Cutting & Filing ₹150, Nail Polish ₹150, Basic Manicure ₹500 and Basic Pedicure ₹800. The catalogue is shown below.";}
-  else if(/facial|skin|clean.?up|சருமம்|ஃபேஷியல்/.test(q)){showCategoryFor("Skin Care & Facials");answer="Skin Care: Basic Clean-up ₹600, Fruit Facial ₹850, Basic Facial ₹699, Herbal Facial ₹1,100 and Gold Facial ₹2,299. The catalogue is shown below.";}
-  else if(/wax/.test(q)){showCategoryFor("Waxing");answer="Waxing: Underarm ₹200, Half Arms ₹300, Full Arms ₹450 and Full Legs ₹650. The catalogue is shown below.";}
-  else if(/bridal|makeup|saree|மணப்பெண்|மேக்கப்/.test(q)){showCategoryFor("Makeup & Bridal");answer="Makeup & Bridal: Party Makeup ₹3,500, HD Makeup ₹12,000, Bridal Makeup ₹15,000 and Saree Draping ₹700. The catalogue is shown below.";}
-  else if(/massage|relax|மசாஜ்/.test(q)){showCategoryFor("Massage & Relaxation");answer="Massage & Relaxation: Head Massage ₹500 and Foot Massage ₹200. The catalogue is shown below.";}
-  else if(/book|appointment|slot|முன்பதிவு/.test(q)){answer=faq.booking;showCategoryFor("All Services");}
-  else if(/time|timing|hours|open|close|வேலை நேரம்|திறந்திருக்கும்/.test(q))answer=faq.timings;
-  else if(/where|location|address|map|எங்கே|முகவரி/.test(q))answer=faq.location;
-  else if(/pay|payment|cash|upi|card|advance|கட்டணம்|பணம்/.test(q))answer=faq.payment;
-  else if(/offer|discount|combo|சலுகை/.test(q))answer=faq.offers;
-  else if(/cancel|reschedule|refund|ரத்து|மாற்ற/.test(q))answer=faq.cancel;
-  else if(/confirm|confirmed|is it booked|booking done|உறுதியா/.test(q))answer=faq.confirm;
-  else if(/price|cost|rate|விலை|எவ்வளவு/.test(q)){showCategoryFor("All Services");answer="Here is the full listed price catalogue. Search for a service name or choose a category. Tell me your budget and I can filter services within it.";}
-  else answer=faq.fallback;
+  else if(/nail|manicure|pedicure|நகம்|நக வெட்ட/.test(q)){
+    showCategoryFor("Nail Care, Manicure & Pedicure");
+    answer="Here is the Nail Care catalogue:\n\n• Nail Cutting & Filing — ₹150\n• Nail Polish — ₹150\n• Basic Manicure — ₹500\n• Basic Pedicure — ₹800\n\nTap Book on the service you want to request an appointment.";
+  } else if(/eyebrow|thread|புருவம்|த்ரெடிங்/.test(q)){
+    showCategoryFor("Threading & Face Grooming");
+    answer="Here is the Threading & Face Grooming catalogue:\n\n• Eyebrow Threading — ₹50\n• Upper Lip Threading — ₹40\n• Full Face Threading — ₹150\n\nTap Book to request an appointment.";
+  } else if(/hair|முடி|ஹேர்/.test(q)){
+    showCategoryFor("Hair Care");
+    answer="Here is the Hair Care catalogue. You can ask for a specific service price or tap Book on a service card.";
+  } else if(/facial|skin|clean.?up|சருமம்|ஃபேஷியல்/.test(q)){
+    showCategoryFor("Skin Care & Facials");
+    answer="Here is the Skin Care & Facials catalogue. You can ask for a specific service price or tap Book.";
+  } else if(/wax/.test(q)){
+    showCategoryFor("Waxing");
+    answer="Here is the Waxing catalogue. Choose a service and tap Book to request an appointment.";
+  } else if(/bridal|makeup|saree|மணப்பெண்|மேக்கப்/.test(q)){
+    showCategoryFor("Makeup & Bridal");
+    answer="Here is the Makeup & Bridal catalogue. Choose a service and tap Book.";
+  } else if(/massage|relax|மசாஜ்/.test(q)){
+    showCategoryFor("Massage & Relaxation");
+    answer="Here is the Massage & Relaxation catalogue. Choose a service and tap Book.";
+  } else if(/all services|show.*services|services|catalog|catalogue|சேவைகள்|அனைத்து சேவை/.test(q)){
+    showCategoryFor("All Services");
+    answer=faq.services;
+  } else if(/book|appointment|slot|முன்பதிவு/.test(q)){
+    answer=faq.booking;
+    showCategoryFor("All Services");
+  } else if(/time|timing|hours|open|close|வேலை நேரம்|திறந்திருக்கும்/.test(q)) answer=faq.timings;
+  else if(/where|location|address|map|எங்கே|முகவரி/.test(q)) answer=faq.location;
+  else if(/pay|payment|cash|upi|card|advance|கட்டணம்|பணம்/.test(q)) answer=faq.payment;
+  else if(/offer|discount|combo|சலுகை/.test(q)) answer=faq.offers;
+  else if(/cancel|reschedule|refund|ரத்து|மாற்ற/.test(q)) answer=faq.cancel;
+  else if(/confirm|confirmed|is it booked|booking done|உறுதியா/.test(q)) answer=faq.confirm;
+  else if(/price|cost|rate|விலை|எவ்வளவு/.test(q)){
+    showCategoryFor("All Services");
+    answer="Here is the full listed price catalogue. Search for a service name or choose a category. Tell me your budget and I can filter services within it.";
+  } else answer=faq.fallback;
+
   setTimeout(()=>addChatMessage(answer,"bot"),180);
 }
 
