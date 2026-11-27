@@ -277,19 +277,23 @@ function sendQuestion(){
     showCategoryFor("Hair Care");
     answer="Hair colouring is not included in the current demo price catalogue. Please contact the parlour owner on WhatsApp to check whether hair colouring is available and to confirm its price. I've opened Hair Care below.";
   } else if(hasBudgetIntent && service){
-    showCategoryFor(service.category);
     if(service.price<=budget){
       const otherMatches=services.filter(s=>s.category===service.category && s.price<=budget && s.name!==service.name);
+      const visible=[service,...otherMatches];
+      renderCatalog(visible,`Within ${money(budget)} Budget`);
       answer=`${service.name} is ${money(service.price)}, so it is within your ${money(budget)} budget.`+
-        (otherMatches.length?` You can also consider:\n${otherMatches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}`:"")+"\n\nI've opened the relevant catalogue below. Tap Book to request an appointment.";
+        (otherMatches.length?` You can also consider:\n${otherMatches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}`:"")+"\n\nI've shown only matching services below. Tap Book to request an appointment.";
     }else{
       const alternatives=services.filter(s=>s.category===service.category && s.price<=budget);
+      if(alternatives.length) renderCatalog(alternatives,`Alternatives Within ${money(budget)}`);
+      else showCategoryFor(service.category);
       answer=`${service.name} is listed at ${money(service.price)}, which is ${money(service.price-budget)} above your ${money(budget)} budget.`+
-        (alternatives.length?`\n\nAlternatives within your budget:\n${alternatives.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}`:" There are no listed alternatives in this category within your budget.")+"\n\nI've opened the category catalogue below.";
+        (alternatives.length?`\n\nAlternatives within your budget:\n${alternatives.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}`:" There are no listed alternatives in this category within your budget.")+"\n\nI've shown the available options below.";
     }
   } else if(hasBudgetIntent && category){
     const matches=services.filter(s=>s.category===category && s.price<=budget);
-    showCategoryFor(category);
+    if(matches.length) renderCatalog(matches,`${category} Within ${money(budget)}`);
+    else showCategoryFor(category);
     if(matches.length){
       answer=`Your budget is ${money(budget)}. These ${category} services are within your budget:\n\n${matches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}\n\nChoose Book on a service card to request an appointment.`;
     }else{
@@ -298,10 +302,10 @@ function sendQuestion(){
     }
   } else if(hasBudgetIntent){
     const matches=services.filter(s=>s.price<=budget);
-    showCategoryFor("All Services");
+    if(matches.length) renderCatalog(matches,`Services Within ${money(budget)} Budget`);
     answer=matches.length
-      ?`Services within your ${money(budget)} budget:\n\n${matches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}\n\nChoose Book on a service card below to request an appointment.`
-      :`I couldn't find a listed service at or below ${money(budget)}. Browse the full catalogue or try another budget.`;
+      ?`Services within your ${money(budget)} budget:\n\n${matches.map(s=>"• "+s.name+" — "+money(s.price)).join("\n")}\n\nI've shown only services within your budget. Choose Book on a service card to request an appointment.`
+      :`I couldn't find a listed service at or below ${money(budget)}. Try a higher budget or ask for all services.`;
   } else if(service){
     showCategoryFor(service.category);
     if(service.name==="Nail Cutting & Filing" && /nai|nail/.test(q)){
@@ -339,13 +343,13 @@ function sendQuestion(){
 }
 function renderCategories(){ /* Categories are shown only when a customer asks to browse. */ }
 
-function renderCatalog(){
-  const list=services.filter(s=>(activeCategory==="All Services"||s.category===activeCategory));
+function renderCatalog(listOverride=null,titleOverride=null){
+  const list=Array.isArray(listOverride)?listOverride:services.filter(s=>(activeCategory==="All Services"||s.category===activeCategory));
   const area=document.getElementById("conversation");
   const wrap=document.createElement("div");
   wrap.className="catalogue-in-chat";
   const heading=document.createElement("h4");
-  heading.textContent=activeCategory==="All Services"?"Our Services":activeCategory;
+  heading.textContent=titleOverride || (activeCategory==="All Services"?"Our Services":activeCategory);
   wrap.appendChild(heading);
   if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No matching service found.";wrap.appendChild(empty);}
   else{
