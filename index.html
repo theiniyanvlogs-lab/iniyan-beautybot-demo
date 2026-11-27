@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff5f5">
+<title>BeautyBot | Iniyan AI Creatives</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink:#e9a6b5;
+  --deep:#703e58;
+  --cream:#fff9f5;
+  --gold:#c49a61;
+  --ink:#352a31;
+  --muted:#887b82;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 10% 10%,#f9dce4 0,transparent 32%),
+    radial-gradient(circle at 90% 85%,#f5e6d4 0,transparent 35%),
+    var(--cream);
+  min-height:100vh;
+}
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:20px 7%;
+  border-bottom:1px solid #ead9d9;
+  background:#ffffffb8;
+  backdrop-filter:blur(16px);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.brand {font-family:'Playfair Display',serif;font-size:25px;color:var(--deep)}
+.brand small {display:block;font:10px 'DM Sans';letter-spacing:3px;color:var(--gold)}
+.lang {
+  border:1px solid #e4c9d0;
+  border-radius:30px;
+  padding:9px 15px;
+  background:white;
+  color:var(--deep);
+  cursor:pointer;
+}
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:55px 6%;
+  display:grid;
+  grid-template-columns:1fr 420px;
+  gap:55px;
+  align-items:center;
+}
+.eyebrow {
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:11px;
+  font-weight:700;
+}
+h1 {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(42px,5vw,68px);
+  line-height:1.12;
+  color:var(--deep);
+  margin:18px 0;
+}
+.hero p {color:var(--muted);line-height:1.8;font-size:16px}
+.pills {display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+.pill {
+  background:#fff;
+  padding:11px 16px;
+  border-radius:30px;
+  border:1px solid #f0dce0;
+  font-size:13px;
+}
+.chat {
+  background:#ffffffdc;
+  border:1px solid #f0dce0;
+  border-radius:25px;
+  overflow:hidden;
+  box-shadow:0 25px 70px #75445b20;
+  backdrop-filter:blur(20px);
+}
+.chat-head {
+  background:linear-gradient(135deg,#713f59,#a66b83);
+  color:white;
+  padding:22px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+.avatar {
+  width:46px;height:46px;border-radius:50%;
+  background:#fff4e8;color:var(--deep);
+  display:grid;place-items:center;font-size:23px;
+}
+.chat-head small {display:block;opacity:.8;margin-top:4px}
+.messages {
+  height:340px;
+  padding:18px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.msg {
+  max-width:88%;
+  padding:13px 15px;
+  border-radius:17px;
+  font-size:13px;
+  line-height:1.6;
+  white-space:pre-line;
+  animation:appear .25s ease;
+}
+.bot {background:#fff1f3;align-self:flex-start;border-bottom-left-radius:4px}
+.user {background:#75445f;color:white;align-self:flex-end;border-bottom-right-radius:4px}
+@keyframes appear {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+.quick {
+  padding:0 16px 13px;
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.quick button {
+  border:1px solid #e8cbd4;
+  color:var(--deep);
+  background:white;
+  border-radius:25px;
+  padding:9px 12px;
+  cursor:pointer;
+  font-size:12px;
+  transition:.2s;
+}
+.quick button:hover {background:#fce8ed;transform:translateY(-2px)}
+.input-area {
+  display:flex;
+  gap:8px;
+  padding:14px;
+  border-top:1px solid #f1e2e5;
+}
+.input-area input {
+  flex:1;min-width:0;
+  border:1px solid #ead8de;
+  background:#fffafa;
+  padding:13px;
+  border-radius:25px;
+  outline:none;
+  font:inherit;
+}
+.send {
+  border:0;border-radius:50%;
+  width:46px;height:46px;
+  background:var(--deep);color:white;
+  cursor:pointer;font-size:18px;
+}
+footer {
+  text-align:center;padding:22px;
+  color:var(--muted);font-size:12px;
+}
+footer strong {color:var(--deep)}
+@media(max-width:850px) {
+  main {grid-template-columns:1fr;gap:30px;padding:35px 5%}
+  .hero {text-align:center}
+  .pills {justify-content:center}
+  .chat {width:100%;max-width:500px;margin:auto}
+}
+@media(max-width:480px) {
+  header {padding:15px 5%}
+  .brand {font-size:21px}
+  main {padding-top:28px}
+  h1 {font-size:42px}
+  .messages {height:320px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    BeautyBot
+    <small>BY INIYAN AI CREATIVES</small>
+  </div>
+  <button class="lang" onclick="toggleLanguage()" id="langBtn">
+    தமிழ்
+  </button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">THE BEAUTY EXPERIENCE</div>
+    <h1 id="heroTitle">Your Beauty.<br>Your Confidence.</h1>
+    <p id="heroText">
+      Discover your beauty services, explore our packages
+      and make your appointment with our smart beauty assistant.
+    </p>
+    <div class="pills">
+      <span class="pill">✦ Hair Care</span>
+      <span class="pill">✦ Skin Care</span>
+      <span class="pill">✦ Bridal Beauty</span>
+      <span class="pill">✦ Easy Booking</span>
+    </div>
+  </section>
+
+  <section class="chat">
+    <div class="chat-head">
+      <div class="avatar">✿</div>
+      <div>
+        <strong>Beauty Assistant</strong>
+        <small>● Online · Ready to help</small>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="msg bot" id="welcome">
+        Hello! Welcome to BeautyBot 🌸
+        How can I help you today?
+      </div>
+    </div>
+
+    <div class="quick" id="quick">
+      <button onclick="ask('Services')">Our Services</button>
+      <button onclick="ask('Prices')">Price List</button>
+      <button onclick="ask('Bridal')">Bridal Packages</button>
+      <button onclick="ask('Offers')">Offers</button>
+      <button onclick="ask('Booking')">Book Appointment</button>
+      <button onclick="ask('Timings')">Opening Hours</button>
+    </div>
+
+    <div class="input-area">
+      <input id="userInput" placeholder="Type your question..."
+       onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="send" onclick="sendMessage()">➤</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Powered by <strong>Iniyan AI Creatives</strong> · Smart Beauty Assistant
+</footer>
+
+<script>
+let tamil = false;
+
+const data = {
+  services: {
+    en:"✦ HAIR CARE\nHaircut – ₹200 onwards\nHair Spa – ₹600 onwards\n\n✦ SKIN CARE\nBasic Facial – ₹500 onwards\nGold Facial – ₹900 onwards\n\n✦ BEAUTY CARE\nThreading – ₹50 onwards\nWaxing – ₹200 onwards",
+    ta:"✦ முடி பராமரிப்பு\nமுடி வெட்டுதல் – ₹200 முதல்\nஹேர் ஸ்பா – ₹600 முதல்\n\n✦ சரும பராமரிப்பு\nஅடிப்படை ஃபேஷியல் – ₹500 முதல்\nகோல்டு ஃபேஷியல் – ₹900 முதல்\n\n✦ அழகு பராமரிப்பு\nத்ரெடிங் – ₹50 முதல்\nவேக்சிங் – ₹200 முதல்"
+  },
+  prices: {
+    en:"Here are our sample starting prices:\nHaircut – ₹200\nBasic Facial – ₹500\nHair Spa – ₹600\nThreading – ₹50\nWaxing – ₹200",
+    ta:"எங்களின் மாதிரி ஆரம்ப விலைகள்:\nமுடி வெட்டுதல் – ₹200\nஅடிப்படை ஃபேஷியல் – ₹500\nஹேர் ஸ்பா – ₹600\nத்ரெடிங் – ₹50\nவேக்சிங் – ₹200"
+  },
+  bridal: {
+    en:"👰 BRIDAL BEAUTY PACKAGES\nBasic Bridal – ₹5,000 onwards\nPremium Bridal – ₹10,000 onwards\nPlease contact us for package details.",
+    ta:"👰 மணப்பெண் அழகு பேக்கேஜ்கள்\nஅடிப்படை – ₹5,000 முதல்\nபிரீமியம் – ₹10,000 முதல்\nகூடுதல் விவரங்களுக்கு தொடர்பு கொள்ளுங்கள்."
+  },
+  offers: {
+    en:"🌸 Welcome Offer!\nAsk our team about current seasonal offers and combo packages.",
+    ta:"🌸 வரவேற்பு சலுகை!\nதற்போதைய சலுகைகள் மற்றும் காம்போ பேக்கேஜ்களுக்கு எங்களை தொடர்பு கொள்ளுங்கள்."
+  },
+  booking: {
+    en:"📅 To enquire about an appointment, please contact us on WhatsApp. Our team will confirm availability.",
+    ta:"📅 முன்பதிவு விவரங்களுக்கு WhatsApp மூலம் தொடர்பு கொள்ளுங்கள். எங்கள் குழு நேரத்தை உறுதி செய்யும்."
+  },
+  timings: {
+    en:"⏰ Sample opening hours:\nMonday – Saturday: 9 AM – 8 PM\nSunday: 10 AM – 2 PM",
+    ta:"⏰ மாதிரி நேரம்:\nதிங்கள் – சனி: காலை 9 – இரவு 8\nஞாயிறு: காலை 10 – மதியம் 2"
+  }
+};
+
+function addMessage(text,type) {
+  const div=document.createElement('div');
+  div.className='msg '+type;
+  div.textContent=text;
+  const box=document.getElementById('messages');
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+
+function ask(topic) {
+  const key=topic.toLowerCase();
+  const map={
+    services:'services',prices:'prices',bridal:'bridal',
+    offers:'offers',booking:'booking',timings:'timings'
+  };
+  const selected=map[key];
+  if(!selected) return;
+  addMessage(topic,'user');
+  addMessage(data[selected][tamil?'ta':'en'],'bot');
+}
+
+function sendMessage() {
+  const input=document.getElementById('userInput');
+  const text=input.value.trim();
+  if(!text) return;
+  addMessage(text,'user');
+  input.value='';
+  const q=text.toLowerCase();
+  let key='';
+
+  if(/service|services|hair|facial|skin|thread|wax|முடி|சரும|சேவை|த்ரெடிங்/.test(q)) key='services';
+  else if(/price|cost|budget|rate|விலை|செலவு|பட்ஜெட்/.test(q)) key='prices';
+  else if(/bridal|bride|wedding|மணப்பெண்|திருமண/.test(q)) key='bridal';
+  else if(/offer|discount|சலுகை/.test(q)) key='offers';
+  else if(/book|appointment|booking|visit|முன்பதிவு/.test(q)) key='booking';
+  else if(/time|timing|hours|open|நேரம்/.test(q)) key='timings';
+
+  setTimeout(()=>{
+    if(key) addMessage(data[key][tamil?'ta':'en'],'bot');
+    else addMessage(
+      tamil
+      ?'மன்னிக்கவும்! சேவைகள், விலை, சலுகைகள் அல்லது முன்பதிவு பற்றி கேளுங்கள்.'
+      :'Sorry, I could not understand. Please ask about services, prices, offers or booking.',
+      'bot'
+    );
+  },300);
+}
+
+function toggleLanguage() {
+  tamil=!tamil;
+  document.getElementById('langBtn').textContent=tamil?'English':'தமிழ்';
+  document.getElementById('heroTitle').innerHTML=tamil
+    ?'உங்கள் அழகு.<br>உங்கள் நம்பிக்கை.'
+    :'Your Beauty.<br>Your Confidence.';
+  document.getElementById('heroText').textContent=tamil
+    ?'அழகு சேவைகள், பேக்கேஜ்கள் மற்றும் முன்பதிவு விவரங்களை எளிதாக அறிந்து கொள்ளுங்கள்.'
+    :'Discover your beauty services, explore our packages and make your appointment with our smart beauty assistant.';
+  document.getElementById('welcome').textContent=tamil
+    ?'வணக்கம்! BeautyBot-க்கு வரவேற்கிறோம் 🌸\nஉங்களுக்கு எப்படி உதவலாம்?'
+    :'Hello! Welcome to BeautyBot 🌸\nHow can I help you today?';
+}
+</script>
+
+</body>
+</html>
