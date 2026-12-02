@@ -39,6 +39,12 @@ body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:lin
 .send{border:0;border-radius:24px;background:var(--plum);color:#fff;padding:0 22px;font-weight:600;cursor:pointer}
 .send:hover,.primary:hover{background:var(--plum-dark)}
 .input-hint{text-align:center;color:#9a8992;font-size:10px;margin-top:9px}
+.chat-actions{display:flex;justify-content:center;gap:10px;margin-top:11px}
+.chat-action{border:1px solid var(--line);background:#fff;color:var(--plum);border-radius:18px;padding:8px 16px;font-size:11px;font-weight:600;cursor:pointer}
+.chat-action:hover{background:var(--rose-soft)}
+.chat-action.quit{border-color:#d9c3cc;color:#765968}
+.send:disabled,#userInput:disabled{opacity:.55;cursor:not-allowed}
+.message.system{margin-left:auto;margin-right:auto;text-align:center;background:#fff8e9;color:#765c36;border:1px solid #f0e2c4}
 .catalogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 .service-card{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;min-width:0}
 .service-card img{width:100%;height:112px;object-fit:cover;display:block;background:#f6e8ee}
@@ -94,14 +100,23 @@ I'm your beauty assistant. Ask me about services, prices, budget, working hours 
         <button class="send" type="button" onclick="sendMessage()">Send</button>
       </div>
       <div class="input-hint">Beauty services · Prices · Budget help · Appointment requests</div>
+      <div class="chat-actions">
+        <button class="chat-action" type="button" onclick="clearAllChat()">Clear all</button>
+        <button class="chat-action quit" id="quitButton" type="button" onclick="quitChat()">Quit</button>
+      </div>
     </div>
   </section>
 </main>
 
 <script>
-/* Demo owner WhatsApp number: +91 72008 93968. Change this number for each parlour. */
+/*
+  BASIC BEAUTYBOT
+  Rule-based demo: no LLM/API calls are used.
+  Change OWNER_WHATSAPP and the service catalogue for each parlour.
+*/
 const OWNER_WHATSAPP = "917200893968";
 let selectedService = null;
+let sessionEnded = false;
 
 const services = [
  {id:"haircut",cat:"Hair Care",name:"Haircut – Basic",price:300,img:"https://images.unsplash.com/photo-1560869713-7d0a29430803?w=700"},
@@ -132,44 +147,99 @@ const services = [
  {id:"headmassage",cat:"Massage & Relaxation",name:"Head Massage",price:500,img:"https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=700"},
  {id:"footmassage",cat:"Massage & Relaxation",name:"Foot Massage",price:200,img:"https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=700"}
 ];
-const categories=[...new Set(services.map(s=>s.cat))];
-const money=n=>"₹"+Number(n).toLocaleString("en-IN");
-const chat=document.getElementById("chatBody");
 
-function addMessage(text,who="bot"){
- const el=document.createElement("div");el.className="message "+who;el.textContent=text;chat.appendChild(el);scrollChat();
+const categories = [...new Set(services.map(s => s.cat))];
+const money = n => "₹" + Number(n).toLocaleString("en-IN");
+const chat = document.getElementById("chatBody");
+const input = document.getElementById("userInput");
+const sendButton = document.querySelector(".send");
+
+function scrollChat(){ chat.scrollTop = chat.scrollHeight; }
+
+function addMessage(text, who="bot"){
+ const el = document.createElement("div");
+ el.className = "message " + who;
+ el.textContent = text;
+ chat.appendChild(el);
+ scrollChat();
 }
-function addHTML(html){const wrap=document.createElement("div");wrap.innerHTML=html;chat.appendChild(wrap);scrollChat();}
-function scrollChat(){chat.scrollTop=chat.scrollHeight;}
-function showCatalogue(list,title="Our Services"){
- addMessage("Here is "+title+":");
- const cards=list.map(s=>`<article class="service-card">
-  <img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.src='https://placehold.co/600x400/f8e8ee/78415f?text=Beauty+Service'">
-  <div class="service-info"><div class="service-name">${s.name}</div><div class="service-price">${money(s.price)}</div>
-  <button class="book-btn" onclick="openBooking('${s.id}')">Book</button></div></article>`).join("");
- addHTML(`<div class="catalogue">${cards}</div><div class="small-note">Prices shown are demo catalogue prices. The parlour confirms the appointment after receiving your WhatsApp request.</div>`);
+
+function addHTML(html){
+ const wrap = document.createElement("div");
+ wrap.innerHTML = html;
+ chat.appendChild(wrap);
+ scrollChat();
 }
-function showAll(){showCatalogue(services,"Full Service Catalogue");}
-function showCategory(cat){showCatalogue(services.filter(s=>s.cat===cat),cat);}
+
+function showCatalogue(list, title="Our Services"){
+ if(!list.length) return;
+ addMessage("Here are the related services available in our catalogue:");
+ const cards = list.map(s => `<article class="service-card">
+  <img src="${s.img}" alt="${s.name}" loading="lazy"
+   onerror="this.src='https://placehold.co/600x400/f8e8ee/78415f?text=Beauty+Service'">
+  <div class="service-info">
+   <div class="service-name">${s.name}</div>
+   <div class="service-price">${money(s.price)}</div>
+   <button class="book-btn" onclick="openBooking('${s.id}')">Book</button>
+  </div>
+ </article>`).join("");
+ addHTML(`<div class="catalogue">${cards}</div>
+  <div class="small-note">Prices shown are demo catalogue prices. The parlour confirms the appointment after receiving your WhatsApp request.</div>`);
+}
+
+function showAll(){ showCatalogue(services, "Full Service Catalogue"); }
+function showCategory(cat){ showCatalogue(services.filter(s => s.cat === cat), cat); }
+
 function findService(q){
- const aliases={
+ const aliases = {
   "nail cutting":"nailcut","nail cut":"nailcut","nail trim":"nailcut","nails":"nailcut",
   "eyebrow":"eyebrow","brow":"eyebrow","threading":"eyebrow",
-  "hair coloring":"haircolour","hair colouring":"haircolour","hair color":"haircolour","hair colour":"haircolour","colouring":"haircolour","coloring":"haircolour","dye":"haircolour",
-  "haircut":"haircut","hair cut":"haircut","fringe":"fringe","front cut":"fringe","u cut":"ucut","straight cut":"ucut","layer cut":"layer","feather cut":"layer",
-  "fruit facial":"fruitfacial","facial":"basicfacial","gold facial":"goldfacial","clean up":"cleanup","cleanup":"cleanup",
-  "waxing":"underarm","underarm":"underarm","manicure":"manicure","pedicure":"pedicure","nail polish":"nailpolish",
-  "party makeup":"party","hd makeup":"hd","bridal makeup":"bridal","saree draping":"saree","head massage":"headmassage","foot massage":"footmassage"
+  "hair colouring":"haircolour","hair coloring":"haircolour","hair colour":"haircolour",
+  "hair color":"haircolour","hair dye":"haircolour","colouring":"haircolour","coloring":"haircolour","dye":"haircolour",
+  "haircut":"haircut","hair cut":"haircut","fringe":"fringe","front cut":"fringe",
+  "u cut":"ucut","straight cut":"ucut","layer cut":"layer","feather cut":"layer",
+  "fruit facial":"fruitfacial","facial":"basicfacial","gold facial":"goldfacial",
+  "clean up":"cleanup","cleanup":"cleanup","waxing":"underarm","underarm":"underarm",
+  "half arms":"halfarms","full arms":"fullarms","full legs":"fulllegs",
+  "manicure":"manicure","pedicure":"pedicure","nail polish":"nailpolish",
+  "party makeup":"party","hd makeup":"hd","bridal makeup":"bridal",
+  "saree draping":"saree","head massage":"headmassage","foot massage":"footmassage"
  };
- const keys=Object.keys(aliases).sort((a,b)=>b.length-a.length);
- for(const k of keys)if(q.includes(k))return aliases[k];
+ for(const key of Object.keys(aliases).sort((a,b)=>b.length-a.length)){
+  if(q.includes(key)) return aliases[key];
+ }
  return null;
 }
-function budgetFrom(q){const m=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|budget\s*(?:is\s*)?(?:₹|rs\.?)?\s*(\d{2,6})/i);return m?Number(m[1]||m[2]):null}
+
+function budgetFrom(q){
+ const m = q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|budget\s*(?:is\s*)?(?:₹|rs\.?)?\s*(\d{2,6})/i);
+ return m ? Number(m[1] || m[2]) : null;
+}
+
+/* Identify the customer's intended beauty area and offer real listed alternatives. */
+function relatedServicesFor(q){
+ const rules = [
+  {test:/hair|smoothen|straighten|rebond|curl|perm|split end|dandruff|hair fall|colour|color|dye|highlight/, ids:["hairspa","haircut","layer","fringe","ucut"]},
+  {test:/eyebrow|brow|upper.?lip|chin|face hair|thread|side.?lock|sideburn/, ids:["eyebrow","upperlip","fullface"]},
+  {test:/wax|arm|leg|underarm|body hair|bikini/, ids:["underarm","halfarms","fullarms","fulllegs"]},
+  {test:/skin|tan|acne|pimple|blackhead|glow|brighten|facial|clean.?up/, ids:["cleanup","basicfacial","fruitfacial","herbal"]},
+  {test:/nail|manicure|pedicure|gel polish|nail art/, ids:["nailcut","nailpolish","manicure","pedicure"]},
+  {test:/makeup|bridal|wedding|engagement|party|saree|drape/, ids:["party","hd","bridal","saree"]},
+  {test:/massage|relax|stress|foot|head/, ids:["headmassage","footmassage"]}
+ ];
+ const rule = rules.find(r => r.test.test(q));
+ if(!rule) return [];
+ return rule.ids.map(id => services.find(s => s.id === id)).filter(Boolean);
+}
+
 function openBooking(id){
- const s=services.find(x=>x.id===id);if(!s)return;selectedService=s;
- addMessage("Appointment selected: "+s.name+" — "+money(s.price));
- const today=new Date();const minDate=localDate(today);
+ if(sessionEnded){ addMessage("Your chat session has ended. Please select Clear all to start again."); return; }
+ const s = services.find(x => x.id === id);
+ if(!s) return;
+ selectedService = s;
+ addMessage("Appointment selected: " + s.name + " — " + money(s.price));
+ const today = new Date();
+ const minDate = localDate(today);
  addHTML(`<div class="form-card" id="bookingForm">
   <div class="form-title">📅 Appointment Details</div>
   <div><strong style="font-size:12px;color:var(--plum)">${s.name} · ${money(s.price)}</strong></div>
@@ -179,89 +249,181 @@ function openBooking(id){
    <div><label for="apptDate">Appointment date</label><input id="apptDate" type="date" min="${minDate}" value="${minDate}" onchange="refreshSlots()"></div>
    <div><label for="apptTime">Available time slot</label><select id="apptTime"></select></div>
   </div>
-  <div class="small-note" id="slotNote">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM · Slots every 30 minutes. Past slots are hidden.</div>
+  <div class="small-note" id="slotNote">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM · Slots every 30 minutes.</div>
   <button class="primary" onclick="sendBooking()">Send Booking on WhatsApp</button>
   <div class="small-note">WhatsApp opens with your details filled in. Please press Send manually. This is an appointment request, not a confirmed booking.</div>
  </div>`);
- refreshSlots();scrollChat();
+ refreshSlots();
 }
-function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
+
+function localDate(d){
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
+}
+
 function refreshSlots(){
- const dateEl=document.getElementById("apptDate"),sel=document.getElementById("apptTime");if(!dateEl||!sel)return;
- const parts=dateEl.value.split("-").map(Number);if(parts.length!==3)return;
- const chosen=new Date(parts[0],parts[1]-1,parts[2]);const day=chosen.getDay();
+ const dateEl=document.getElementById("apptDate"),sel=document.getElementById("apptTime");
+ if(!dateEl || !sel) return;
+ const parts=dateEl.value.split("-").map(Number);
+ if(parts.length!==3) return;
+ const chosen=new Date(parts[0],parts[1]-1,parts[2]),day=chosen.getDay();
  const start=day===0?10*60:9*60,end=day===0?14*60:20*60;
  const now=new Date(),same=localDate(now)===dateEl.value;
  sel.innerHTML="";
  for(let mins=start;mins<=end-30;mins+=30){
-  if(same && mins<=now.getHours()*60+now.getMinutes())continue;
-  const h=Math.floor(mins/60),m=mins%60,ampm=h>=12?"PM":"AM",label=`${h%12||12}:${String(m).padStart(2,"0")} ${ampm}`;
+  if(same && mins<=now.getHours()*60+now.getMinutes()) continue;
+  const h=Math.floor(mins/60),m=mins%60,ampm=h>=12?"PM":"AM";
+  const label=`${h%12||12}:${String(m).padStart(2,"0")} ${ampm}`;
   const opt=document.createElement("option");opt.value=label;opt.textContent=label;sel.appendChild(opt);
  }
- if(!sel.options.length){const o=document.createElement("option");o.value="";o.textContent="No slots available — choose another date";sel.appendChild(o);sel.disabled=true}
- else sel.disabled=false;
+ if(!sel.options.length){
+  const o=document.createElement("option");o.value="";o.textContent="No slots available — choose another date";
+  sel.appendChild(o);sel.disabled=true;
+ } else sel.disabled=false;
  const note=document.getElementById("slotNote");
- if(day===0)note.textContent="Sunday working hours: 10:00 AM–2:00 PM · Slots every 30 minutes.";
+ if(day===0) note.textContent="Sunday working hours: 10:00 AM–2:00 PM · Slots every 30 minutes.";
  else note.textContent="Monday–Saturday working hours: 9:00 AM–8:00 PM · Slots every 30 minutes.";
- if(same && !sel.options.length)note.textContent+=" Today's working slots have ended. Please choose another date.";
+ if(same && !sel.options.length) note.textContent+=" Today's working slots have ended. Please choose another date.";
 }
+
 function sendBooking(){
- const s=selectedService,name=document.getElementById("custName")?.value.trim(),phone=document.getElementById("custPhone")?.value.trim(),date=document.getElementById("apptDate")?.value,time=document.getElementById("apptTime")?.value;
- if(!s)return;
- if(!name){alert("Please enter your name.");return}
- if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return}
- if(!date||!time){alert("Please select an available appointment date and time.");return}
+ const s=selectedService;
+ const name=document.getElementById("custName")?.value.trim();
+ const phone=document.getElementById("custPhone")?.value.trim();
+ const date=document.getElementById("apptDate")?.value;
+ const time=document.getElementById("apptTime")?.value;
+ if(!s) return;
+ if(!name){alert("Please enter your name.");return;}
+ if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return;}
+ if(!date || !time){alert("Please select an available appointment date and time.");return;}
  const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${date}\nPreferred time: ${time}\n\nPlease confirm availability.`;
  window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
- addMessage("Your WhatsApp booking message is ready. Please press Send in WhatsApp. The parlour will confirm the appointment.");
+ addMessage("Your appointment request is ready in WhatsApp. Please press Send there. The parlour will review your request and confirm availability. Thank you!");
 }
+
 function answer(q){
  const low=q.toLowerCase().replace(/[?!.,]/g," ").replace(/\s+/g," ").trim();
  const budget=budgetFrom(low);
  const match=findService(low);
 
- if(/^(hi|hello|hey|வணக்கம்|ஹாய்)\b/.test(low)){addMessage("Hello! Welcome to BeautyBot 🌸 How can I help you today? Ask about a service, price, budget, catalogue or appointment.");return}
- if(/working hours|opening hours|timing|time|open today|closing time|நேரம்|திறந்திருக்/.test(low)){
-  addMessage("Working hours:\nMonday–Saturday: 9:00 AM–8:00 PM\nSunday: 10:00 AM–2:00 PM\nAppointments are available in 30-minute slots. Slots already passed today are not shown.");return
+ if(/^(hi|hello|hey|good morning|good afternoon|good evening|வணக்கம்|ஹாய்)\b/.test(low)){
+  addMessage("Hello! Welcome to BeautyBot 🌸 It is a pleasure to assist you. Would you like to explore our beauty services, check prices, find options within your budget or request an appointment?");
+  return;
  }
- if(/how to book|book appointment|appointment|booking|முன்பதிவு/.test(low)){
-  addMessage("To request an appointment, choose a service card from the catalogue and tap Book. Enter your name, mobile number, date and an available time slot, then tap Send Booking on WhatsApp. Press Send in WhatsApp. The parlour owner will confirm availability.");showAll();return
+ if(/\b(thank you|thanks|thank u|thx|நன்றி|ரொம்ப நன்றி)\b/.test(low)){
+  addMessage("You're most welcome! 🌸 Thank you for choosing BeautyBot. We're happy to help. If you need any beauty service information or would like to request an appointment, please feel free to ask.");
+  return;
  }
- if(/all services|show services|catalogue|catalog|எல்லா சேவை|அனைத்து சேவை/.test(low)){showAll();return}
- if(/price list|all prices|prices|விலை பட்டியல்|விலைகள்/.test(low)){showAll();return}
- if(/offer|discount|சலுகை/.test(low)){addMessage("Please contact the parlour owner on WhatsApp for current offers and combo discounts. Offers may change.");return}
- if(/address|location|where are you|map|இடம்|முகவரி/.test(low)){addMessage("Please ask the parlour owner for the exact location and Google Maps link. This demo does not have a confirmed parlour address.");return}
- if(/contact|phone number|whatsapp number/.test(low)){addMessage("Use the WhatsApp booking button on a service card to send your appointment request to the parlour owner.");return}
- if(/colour|color|dye|highlights/.test(low)){
-  addMessage("Hair colouring is not yet included in this demo price catalogue. Please contact the parlour owner for available colouring options and a quote.");return
+ if(/\b(bye|goodbye|see you|quit|exit)\b/.test(low)){
+  addMessage("Thank you for chatting with BeautyBot. Have a lovely day! 🌸 Select Clear all whenever you would like to start a new conversation.");
+  endSession();
+  return;
+ }
+ if(/working hours|opening hours|timing|time|open today|closing time/.test(low)){
+  addMessage("Our demo working hours are:\nMonday–Saturday: 9:00 AM–8:00 PM\nSunday: 10:00 AM–2:00 PM\nAppointments are shown in 30-minute slots. Please note that the parlour will confirm the actual availability.");
+  return;
+ }
+ if(/how to book|book appointment|appointment|booking/.test(low)){
+  addMessage("To request an appointment, choose a service card and tap Book. Enter your name, mobile number, preferred date and an available time slot. Then tap Send Booking on WhatsApp. WhatsApp will open with your message ready; please press Send there. The parlour will confirm availability.");
+  showAll();
+  return;
+ }
+ if(/all services|show services|catalogue|catalog|service list/.test(low)){showAll();return;}
+ if(/price list|all prices|prices/.test(low)){showAll();return;}
+ if(/offer|discount|combo/.test(low)){
+  addMessage("Thank you for asking! Current offers and combo discounts are not listed in this demo. Please contact the parlour directly to check the latest offers.");
+  return;
+ }
+ if(/address|location|where are you|map/.test(low)){
+  addMessage("The exact parlour address is not configured in this demo. Please contact the parlour owner for the location and Google Maps link.");
+  return;
+ }
+ if(/contact|phone number|whatsapp number/.test(low)){
+  addMessage("You can use the WhatsApp booking option on any service card to prepare an appointment request for the parlour. Remember to press Send in WhatsApp.");
+  return;
  }
  if(budget!==null && /budget|within|under|below|rs|rupee|₹/.test(low)){
   const filtered=services.filter(s=>s.price<=budget);
-  addMessage(`Services within your ₹${budget} budget:\n${filtered.length?filtered.map(s=>`• ${s.name} — ${money(s.price)}`).join("\n"):"No listed service is within this budget."}\n\n${filtered.length?"Choose Book on a service card below to request an appointment.":"You can ask for a lower-cost service or a different budget."}`);
-  if(filtered.length)showCatalogue(filtered,`Services within ${money(budget)}`);return
+  addMessage(`Here are the services listed within your ${money(budget)} budget:\n${filtered.length?filtered.map(s=>`• ${s.name} — ${money(s.price)}`).join("\n"):"There are currently no listed services within this budget."}\n\nYou can select Book on a service card to request an appointment.`);
+  if(filtered.length) showCatalogue(filtered,`Services within ${money(budget)}`);
+  return;
  }
- if(match==="haircolour"){addMessage("Hair colouring is not yet included in this demo price catalogue. Please contact the parlour owner for available options and a quote.");return}
+ if(match==="haircolour"){
+  addMessage("Thank you for your interest in hair colouring. Hair colouring is not currently included in our demo service list, so I don't want to give you an unverified price. You may like to explore our Hair Spa, Layer / Feather Cut or Haircut services. For colouring options and a quotation, please contact the parlour.");
+  showCatalogue(relatedServicesFor(low));
+  return;
+ }
  if(match){
   const s=services.find(x=>x.id===match);
-  if(s){addMessage(`${s.name} is listed at ${money(s.price)}. I've displayed the matching service card below. Tap Book to choose your appointment date and time.`);showCatalogue([s],s.cat);return}
+  if(s){
+   addMessage(`${s.name} is listed at ${money(s.price)}. I've displayed the service below. Select Book if you would like to request an appointment.`);
+   showCatalogue([s],s.cat);
+   return;
+  }
  }
  const cat=categories.find(c=>{
   const words=c.toLowerCase().split(/[ &]+/).filter(w=>w.length>3);
-  return words.some(w=>low.includes(w)) || (c.startsWith("Nail")&&/nail|mani|pedi/.test(low)) ||
+  return words.some(w=>low.includes(w)) ||
+   (c.startsWith("Nail")&&/nail|mani|pedi/.test(low)) ||
    (c.startsWith("Threading")&&/thread|eyebrow|upper lip/.test(low)) ||
    (c.startsWith("Makeup")&&/makeup|bridal|bride|saree/.test(low)) ||
    (c.startsWith("Skin")&&/skin|facial|cleanup|clean up/.test(low)) ||
    (c==="Hair Care"&&/hair|cutting|haircut/.test(low));
  });
- if(cat){addMessage(`I've opened the ${cat} catalogue. You can view the photos and prices below.`);showCategory(cat);return}
- addMessage("I can help with our service catalogue, individual prices, budget suggestions, working hours and appointment requests. Try asking “nail cutting price”, “eyebrow”, “facial under ₹750”, “haircut”, “show all services” or “book appointment”.");
-}
-function sendMessage(){
- const input=document.getElementById("userInput"),text=input.value.trim();if(!text)return;
- addMessage(text,"user");input.value="";answer(text);
-}
-document.getElementById("userInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+ if(cat){
+  addMessage(`Certainly. Here are the services currently listed under ${cat}.`);
+  showCategory(cat);
+  return;
+ }
 
+ const related=relatedServicesFor(low);
+ if(related.length){
+  const names=related.map(s=>s.name).join(", ");
+  addMessage(`Thank you for enquiring about this service. It is not currently included in our demo service catalogue, so I cannot confirm its availability or price. However, we do offer related services such as ${names}. You can view the options and prices below. For the exact service you asked about, please contact the parlour directly.`);
+  showCatalogue(related);
+  return;
+ }
+
+ addMessage("Thank you for your enquiry. I’m sorry, but I don’t have confirmed information about that request in this demo. I can help with our listed beauty services, prices, budget suggestions, working hours and appointment requests. You can ask me to show all services, or tell me which beauty area you are interested in (hair, skin, threading, waxing, nails, makeup or massage).");
+}
+
+function sendMessage(){
+ if(sessionEnded) return;
+ const text=input.value.trim();
+ if(!text) return;
+ addMessage(text,"user");
+ input.value="";
+ answer(text);
+}
+
+function endSession(){
+ sessionEnded=true;
+ input.disabled=true;
+ sendButton.disabled=true;
+ input.placeholder="Chat session ended — select Clear all to restart";
+ document.getElementById("quitButton").textContent="Session ended";
+}
+
+function quitChat(){
+ if(sessionEnded) return;
+ addMessage("Thank you for visiting BeautyBot. It was a pleasure assisting you. Your chat session has now ended. Select Clear all to start a new conversation.", "bot");
+ endSession();
+}
+
+function clearAllChat(){
+ chat.innerHTML="";
+ selectedService=null;
+ sessionEnded=false;
+ input.disabled=false;
+ sendButton.disabled=false;
+ input.value="";
+ input.placeholder="Ask about eyebrow, nail cutting, budget ₹200...";
+ document.getElementById("quitButton").textContent="Quit";
+ addMessage("Hello! Welcome to BeautyBot 🌸\nI'm your beauty assistant. Ask me about our listed services, prices, budget options, working hours or appointments. If a service is not listed, I'll suggest related services that are available in our catalogue.");
+ input.focus();
+}
+
+input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
 </script>
 </body>
 </html>
