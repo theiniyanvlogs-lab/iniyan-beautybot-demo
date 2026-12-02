@@ -97,12 +97,12 @@ I'm your beauty assistant. Ask me about services, prices, budget, working hours 
     <div class="chat-input-wrap">
       <div class="input-row">
         <input id="userInput" type="text" placeholder="Ask about eyebrow, nail cutting, budget ₹200..." autocomplete="off">
-        <button class="send" type="button" onclick="sendMessage()">Send</button>
+        <button class="send" id="sendButton" type="button">Send</button>
       </div>
       <div class="input-hint">Beauty services · Prices · Budget help · Appointment requests</div>
       <div class="chat-actions">
-        <button class="chat-action" type="button" onclick="clearAllChat()">Clear all</button>
-        <button class="chat-action quit" id="quitButton" type="button" onclick="quitChat()">Quit</button>
+        <button class="chat-action" id="clearButton" type="button">Clear all</button>
+        <button class="chat-action quit" id="quitButton" type="button">Quit</button>
       </div>
     </div>
   </section>
@@ -152,7 +152,9 @@ const categories = [...new Set(services.map(s => s.cat))];
 const money = n => "₹" + Number(n).toLocaleString("en-IN");
 const chat = document.getElementById("chatBody");
 const input = document.getElementById("userInput");
-const sendButton = document.querySelector(".send");
+const sendButton = document.getElementById("sendButton");
+const clearButton = document.getElementById("clearButton");
+const quitButton = document.getElementById("quitButton");
 
 function scrollChat(){ chat.scrollTop = chat.scrollHeight; }
 
@@ -268,7 +270,7 @@ function formatDateDMY(d){
 }
 
 function parseDateDMY(value){
- const m=/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/.exec((value||"").trim());
+ const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value||"").trim());
  if(!m) return null;
  const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);
  const date=new Date(year,month-1,day);
@@ -278,7 +280,7 @@ function parseDateDMY(value){
 }
 
 function formatDateInput(el){
- let digits=el.value.replace(/\\D/g,"").slice(0,8);
+ let digits=el.value.replace(/\D/g,"").slice(0,8);
  if(digits.length>4) digits=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
  else if(digits.length>2) digits=digits.slice(0,2)+"/"+digits.slice(2);
  el.value=digits;
@@ -322,8 +324,10 @@ function sendBooking(){
  if(!s) return;
  if(!name){alert("Please enter your name.");return;}
  if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return;}
- if(!parsedDate){alert("Please enter a valid appointment date in DD/MM/YYYY format (for example, 25/12/2026).");return;}\n if(parsedDate < new Date(new Date().setHours(0,0,0,0))){alert("Please choose today or a future date.");return;}\n if(!date || !time){alert("Please select an available appointment date and time.");return;}
- const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${date}\nPreferred time: ${time}\n\nPlease confirm availability.`;
+ if(!parsedDate){alert("Please enter a valid appointment date in DD/MM/YYYY format (for example, 25/12/2026).");return;}
+ if(parsedDate < new Date(new Date().setHours(0,0,0,0))){alert("Please choose today or a future date.");return;}
+ if(!date || !time){alert("Please select an available appointment date and time.");return;}
+ const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${dateText}\nPreferred time: ${time}\n\nPlease confirm availability.`;
  window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
  addMessage("Your appointment request is ready in WhatsApp. Please press Send there. The parlour will review your request and confirm availability. Thank you!");
 }
@@ -428,7 +432,7 @@ function endSession(){
  input.disabled=true;
  sendButton.disabled=true;
  input.placeholder="Chat session ended — select Clear all to restart";
- document.getElementById("quitButton").textContent="Session ended";
+ quitButton.textContent="Session ended";
 }
 
 function quitChat(){
@@ -445,12 +449,17 @@ function clearAllChat(){
  sendButton.disabled=false;
  input.value="";
  input.placeholder="Ask about eyebrow, nail cutting, budget ₹200...";
- document.getElementById("quitButton").textContent="Quit";
+ quitButton.textContent="Quit";
  addMessage("Hello! Welcome to BeautyBot 🌸\nI'm your beauty assistant. Ask me about our listed services, prices, budget options, working hours or appointments. If a service is not listed, I'll suggest related services that are available in our catalogue.");
  input.focus();
 }
 
-input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
+sendButton.addEventListener("click", sendMessage);
+clearButton.addEventListener("click", clearAllChat);
+quitButton.addEventListener("click", quitChat);
+input.addEventListener("keydown", e => {
+ if (e.key === "Enter") { e.preventDefault(); sendMessage(); }
+});
 </script>
 </body>
 </html>
