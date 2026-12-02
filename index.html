@@ -57,6 +57,11 @@ body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:lin
 .form-title{font-weight:700;color:var(--plum);font-size:13px;margin-bottom:9px}
 .form-card label{display:block;font-size:10px;color:#806f79;font-weight:700;margin:9px 0 5px}
 .form-card input,.form-card select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12px;color:var(--ink)}
+.date-control{position:relative;display:flex;align-items:center;width:100%}
+.date-control input[type="text"]{width:100%;padding-right:44px}
+.date-control .calendar-icon{position:absolute;right:0;top:0;height:100%;width:42px;display:grid;place-items:center;border-left:1px solid var(--line);font-size:16px;pointer-events:none}
+.date-control input[type="date"]{position:absolute;right:0;top:0;width:42px;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .primary{width:100%;padding:12px;margin-top:13px;font-size:12px;font-weight:700}
 .small-note{font-size:10px;color:#8c7b84;line-height:1.5;margin-top:9px}
@@ -248,7 +253,13 @@ function openBooking(id){
   <label for="custName">Your name</label><input id="custName" maxlength="60" placeholder="Enter your name">
   <label for="custPhone">Mobile number</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
   <div class="form-grid">
-   <div><label for="apptDate">Select appointment date</label><input id="apptDate" type="date" min="${minDate}" value="${minDate}" onchange="refreshSlots()" required></div>
+   <div><label for="apptDateText">Appointment date (DD/MM/YYYY)</label>
+    <div class="date-control">
+     <input id="apptDateText" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" value="${formatDateDMY(today)}" autocomplete="off" oninput="formatDateInput(this)" onchange="refreshSlots()" required>
+     <span class="calendar-icon">📅</span>
+     <input id="apptDate" type="date" min="${minDate}" value="${minDate}" aria-label="Choose appointment date" onchange="syncCalendarDate()">
+    </div>
+   </div>
    <div><label for="apptTime">Available time slot</label><select id="apptTime"></select></div>
   </div>
   <div class="small-note" id="slotNote">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM · Slots every 30 minutes.</div>
@@ -270,49 +281,100 @@ function formatDateDMY(d){
 }
 
 function parseDateDMY(value){
- const m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec((value||"").trim());
- if(!m) return null;
- const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);
+ const match=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value||"").trim());
+ if(!match) return null;
+ const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]);
  const date=new Date(year,month-1,day);
  if(date.getFullYear()!==year || date.getMonth()!==month-1 || date.getDate()!==day) return null;
  date.setHours(0,0,0,0);
  return date;
 }
 
+function formatDateInput(input){
+ const digits=input.value.replace(/\D/g,"").slice(0,8);
+ let formatted=digits;
+ if(digits.length>4) formatted=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
+ else if(digits.length>2) formatted=digits.slice(0,2)+"/"+digits.slice(2);
+ input.value=formatted;
+ if(formatted.length===10) refreshSlots();
+}
 
+function syncCalendarDate(){
+ const picker=document.getElementById("apptDate");
+ const visible=document.getElementById("apptDateText");
+ if(!picker || !visible || !picker.value) return;
+ const [year,month,day]=picker.value.split("-");
+ visible.value=day+"/"+month+"/"+year;
+ refreshSlots();
+}
 
 function refreshSlots(){
- const dateEl=document.getElementById("apptDate"),sel=document.getElementById("apptTime");
+ const dateEl=document.getElementById("apptDateText");
+ const sel=document.getElementById("apptTime");
  if(!dateEl || !sel) return;
+
  const chosen=parseDateDMY(dateEl.value);
- if(!chosen){ sel.innerHTML='<option value="">Select a valid appointment date</option>'; sel.disabled=true; return; }
- const today=new Date(); today.setHours(0,0,0,0);
- if(chosen<today){ sel.innerHTML='<option value="">Choose today or a future date</option>'; sel.disabled=true; return; }
- const day=chosen.getDay();
- const start=day===0?10*60:9*60,end=day===0?14*60:20*60;
- const now=new Date(),same=localDate(now)===localDate(chosen);
- sel.innerHTML="";
- for(let mins=start;mins<=end-30;mins+=30){
-  if(same && mins<=now.getHours()*60+now.getMinutes()) continue;
-  const h=Math.floor(mins/60),m=mins%60,ampm=h>=12?"PM":"AM";
-  const label=`${h%12||12}:${String(m).padStart(2,"0")} ${ampm}`;
-  const opt=document.createElement("option");opt.value=label;opt.textContent=label;sel.appendChild(opt);
+ if(!chosen){
+  sel.innerHTML='<option value="">Select a valid appointment date</option>';
+  sel.disabled=true;
+  return;
  }
- if(!sel.options.length){
-  const o=document.createElement("option");o.value="";o.textContent="No slots available — choose another date";
-  sel.appendChild(o);sel.disabled=true;
- } else sel.disabled=false;
+
+ const today=new Date();
+ today.setHours(0,0,0,0);
+ if(chosen<today){
+  sel.innerHTML='<option value="">Choose today or a future date</option>';
+  sel.disabled=true;
+  return;
+ }
+
+ const day=chosen.getDay();
+ const start=day===0?10*60:9*60;
+ const closing=day===0?14*60:20*60;
+ const now=new Date();
+ const isToday=localDate(now)===localDate(chosen);
+
+ // On the current day, start at the next half-hour boundary after now.
+ let firstSlot=start;
+ if(isToday){
+  const currentMinutes=now.getHours()*60+now.getMinutes();
+  firstSlot=Math.max(start,(Math.floor(currentMinutes/30)+1)*30);
+ }
+
+ sel.innerHTML='<option value="">Choose a time slot</option>';
+ for(let minutes=firstSlot;minutes<=closing-30;minutes+=30){
+  const hour=Math.floor(minutes/60);
+  const minute=minutes%60;
+  const period=hour>=12?"PM":"AM";
+  const label=`${hour%12||12}:${String(minute).padStart(2,"0")} ${period}`;
+  const option=document.createElement("option");
+  option.value=label;
+  option.textContent=label;
+  sel.appendChild(option);
+ }
+
+ if(sel.options.length===1){
+  sel.innerHTML='<option value="">No future slots — choose another date</option>';
+  sel.disabled=true;
+ }else{
+  sel.disabled=false;
+ }
+
  const note=document.getElementById("slotNote");
- if(day===0) note.textContent="Sunday working hours: 10:00 AM–2:00 PM · Slots every 30 minutes.";
- else note.textContent="Monday–Saturday working hours: 9:00 AM–8:00 PM · Slots every 30 minutes.";
- if(same && !sel.options.length) note.textContent+=" Today's working slots have ended. Please choose another date.";
+ if(note){
+  note.textContent=day===0
+   ?"Sunday working hours: 10:00 AM–2:00 PM · Slots every 30 minutes."
+   :"Monday–Saturday working hours: 9:00 AM–8:00 PM · Slots every 30 minutes.";
+  if(isToday) note.textContent+=" Only future time slots are shown.";
+  if(isToday && sel.disabled) note.textContent+=" Today's working slots have ended. Please choose another date.";
+ }
 }
 
 function sendBooking(){
  const s=selectedService;
  const name=document.getElementById("custName")?.value.trim();
  const phone=document.getElementById("custPhone")?.value.trim();
- const dateText=document.getElementById("apptDate")?.value.trim();
+ const dateText=document.getElementById("apptDateText")?.value.trim();
  const parsedDate=parseDateDMY(dateText);
  const date=parsedDate ? localDate(parsedDate) : "";
  const time=document.getElementById("apptTime")?.value;
