@@ -248,7 +248,7 @@ function openBooking(id){
   <label for="custName">Your name</label><input id="custName" maxlength="60" placeholder="Enter your name">
   <label for="custPhone">Mobile number</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
   <div class="form-grid">
-   <div><label for="apptDate">Appointment date (DD/MM/YYYY)</label><input id="apptDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" value="${formatDateDMY(today)}" oninput="formatDateInput(this)" onchange="refreshSlots()" autocomplete="off"></div>
+   <div><label for="apptDate">Select appointment date</label><input id="apptDate" type="date" min="${minDate}" value="${minDate}" onchange="refreshSlots()" required></div>
    <div><label for="apptTime">Available time slot</label><select id="apptTime"></select></div>
   </div>
   <div class="small-note" id="slotNote">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM · Slots every 30 minutes.</div>
@@ -270,27 +270,22 @@ function formatDateDMY(d){
 }
 
 function parseDateDMY(value){
- const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value||"").trim());
+ const m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec((value||"").trim());
  if(!m) return null;
- const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);
+ const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);
  const date=new Date(year,month-1,day);
  if(date.getFullYear()!==year || date.getMonth()!==month-1 || date.getDate()!==day) return null;
  date.setHours(0,0,0,0);
  return date;
 }
 
-function formatDateInput(el){
- let digits=el.value.replace(/\D/g,"").slice(0,8);
- if(digits.length>4) digits=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
- else if(digits.length>2) digits=digits.slice(0,2)+"/"+digits.slice(2);
- el.value=digits;
-}
+
 
 function refreshSlots(){
  const dateEl=document.getElementById("apptDate"),sel=document.getElementById("apptTime");
  if(!dateEl || !sel) return;
  const chosen=parseDateDMY(dateEl.value);
- if(!chosen){ sel.innerHTML='<option value="">Enter date as DD/MM/YYYY</option>'; sel.disabled=true; return; }
+ if(!chosen){ sel.innerHTML='<option value="">Select a valid appointment date</option>'; sel.disabled=true; return; }
  const today=new Date(); today.setHours(0,0,0,0);
  if(chosen<today){ sel.innerHTML='<option value="">Choose today or a future date</option>'; sel.disabled=true; return; }
  const day=chosen.getDay();
@@ -324,10 +319,10 @@ function sendBooking(){
  if(!s) return;
  if(!name){alert("Please enter your name.");return;}
  if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return;}
- if(!parsedDate){alert("Please enter a valid appointment date in DD/MM/YYYY format (for example, 25/12/2026).");return;}
+ if(!parsedDate){alert("Please select a valid appointment date using the calendar.");return;}
  if(parsedDate < new Date(new Date().setHours(0,0,0,0))){alert("Please choose today or a future date.");return;}
  if(!date || !time){alert("Please select an available appointment date and time.");return;}
- const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${dateText}\nPreferred time: ${time}\n\nPlease confirm availability.`;
+ const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${formatDateDMY(parsedDate)}\nPreferred time: ${time}\n\nPlease confirm availability.`;
  window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
  addMessage("Your appointment request is ready in WhatsApp. Please press Send there. The parlour will review your request and confirm availability. Thank you!");
 }
