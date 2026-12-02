@@ -97,12 +97,12 @@ I'm your beauty assistant. Ask me about services, prices, budget, working hours 
     <div class="chat-input-wrap">
       <div class="input-row">
         <input id="userInput" type="text" placeholder="Ask about eyebrow, nail cutting, budget ₹200..." autocomplete="off">
-        <button class="send" id="sendButton" type="button">Send</button>
+        <button class="send" type="button" onclick="sendMessage()">Send</button>
       </div>
       <div class="input-hint">Beauty services · Prices · Budget help · Appointment requests</div>
       <div class="chat-actions">
-        <button class="chat-action" id="clearButton" type="button">Clear all</button>
-        <button class="chat-action quit" id="quitButton" type="button">Quit</button>
+        <button class="chat-action" type="button" onclick="clearAllChat()">Clear all</button>
+        <button class="chat-action quit" id="quitButton" type="button" onclick="quitChat()">Quit</button>
       </div>
     </div>
   </section>
@@ -152,9 +152,7 @@ const categories = [...new Set(services.map(s => s.cat))];
 const money = n => "₹" + Number(n).toLocaleString("en-IN");
 const chat = document.getElementById("chatBody");
 const input = document.getElementById("userInput");
-const sendButton = document.getElementById("sendButton");
-const clearButton = document.getElementById("clearButton");
-const quitButton = document.getElementById("quitButton");
+const sendButton = document.querySelector(".send");
 
 function scrollChat(){ chat.scrollTop = chat.scrollHeight; }
 
@@ -248,7 +246,7 @@ function openBooking(id){
   <label for="custName">Your name</label><input id="custName" maxlength="60" placeholder="Enter your name">
   <label for="custPhone">Mobile number</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
   <div class="form-grid">
-   <div><label for="apptDate">Appointment date (DD/MM/YYYY)</label><input id="apptDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" value="${formatDateDMY(today)}" oninput="formatDateInput(this)" onchange="refreshSlots()" autocomplete="off"></div>
+   <div><label for="apptDate">Appointment date</label><input id="apptDate" type="date" min="${minDate}" value="${minDate}" onchange="refreshSlots()"></div>
    <div><label for="apptTime">Available time slot</label><select id="apptTime"></select></div>
   </div>
   <div class="small-note" id="slotNote">Monday–Saturday: 9:00 AM–8:00 PM · Sunday: 10:00 AM–2:00 PM · Slots every 30 minutes.</div>
@@ -263,39 +261,14 @@ function localDate(d){
  return `${y}-${m}-${day}`;
 }
 
-function formatDateDMY(d){
- const day=String(d.getDate()).padStart(2,"0");
- const month=String(d.getMonth()+1).padStart(2,"0");
- return `${day}/${month}/${d.getFullYear()}`;
-}
-
-function parseDateDMY(value){
- const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value||"").trim());
- if(!m) return null;
- const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);
- const date=new Date(year,month-1,day);
- if(date.getFullYear()!==year || date.getMonth()!==month-1 || date.getDate()!==day) return null;
- date.setHours(0,0,0,0);
- return date;
-}
-
-function formatDateInput(el){
- let digits=el.value.replace(/\D/g,"").slice(0,8);
- if(digits.length>4) digits=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
- else if(digits.length>2) digits=digits.slice(0,2)+"/"+digits.slice(2);
- el.value=digits;
-}
-
 function refreshSlots(){
  const dateEl=document.getElementById("apptDate"),sel=document.getElementById("apptTime");
  if(!dateEl || !sel) return;
- const chosen=parseDateDMY(dateEl.value);
- if(!chosen){ sel.innerHTML='<option value="">Enter date as DD/MM/YYYY</option>'; sel.disabled=true; return; }
- const today=new Date(); today.setHours(0,0,0,0);
- if(chosen<today){ sel.innerHTML='<option value="">Choose today or a future date</option>'; sel.disabled=true; return; }
- const day=chosen.getDay();
+ const parts=dateEl.value.split("-").map(Number);
+ if(parts.length!==3) return;
+ const chosen=new Date(parts[0],parts[1]-1,parts[2]),day=chosen.getDay();
  const start=day===0?10*60:9*60,end=day===0?14*60:20*60;
- const now=new Date(),same=localDate(now)===localDate(chosen);
+ const now=new Date(),same=localDate(now)===dateEl.value;
  sel.innerHTML="";
  for(let mins=start;mins<=end-30;mins+=30){
   if(same && mins<=now.getHours()*60+now.getMinutes()) continue;
@@ -317,17 +290,13 @@ function sendBooking(){
  const s=selectedService;
  const name=document.getElementById("custName")?.value.trim();
  const phone=document.getElementById("custPhone")?.value.trim();
- const dateText=document.getElementById("apptDate")?.value.trim();
- const parsedDate=parseDateDMY(dateText);
- const date=parsedDate ? localDate(parsedDate) : "";
+ const date=document.getElementById("apptDate")?.value;
  const time=document.getElementById("apptTime")?.value;
  if(!s) return;
  if(!name){alert("Please enter your name.");return;}
  if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return;}
- if(!parsedDate){alert("Please enter a valid appointment date in DD/MM/YYYY format (for example, 25/12/2026).");return;}
- if(parsedDate < new Date(new Date().setHours(0,0,0,0))){alert("Please choose today or a future date.");return;}
  if(!date || !time){alert("Please select an available appointment date and time.");return;}
- const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${dateText}\nPreferred time: ${time}\n\nPlease confirm availability.`;
+ const msg=`Hello, I would like to request an appointment.\n\nService: ${s.name}\nPrice: ${money(s.price)}\nName: ${name}\nMobile: ${phone}\nPreferred date: ${date}\nPreferred time: ${time}\n\nPlease confirm availability.`;
  window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
  addMessage("Your appointment request is ready in WhatsApp. Please press Send there. The parlour will review your request and confirm availability. Thank you!");
 }
@@ -432,7 +401,7 @@ function endSession(){
  input.disabled=true;
  sendButton.disabled=true;
  input.placeholder="Chat session ended — select Clear all to restart";
- quitButton.textContent="Session ended";
+ document.getElementById("quitButton").textContent="Session ended";
 }
 
 function quitChat(){
@@ -449,17 +418,12 @@ function clearAllChat(){
  sendButton.disabled=false;
  input.value="";
  input.placeholder="Ask about eyebrow, nail cutting, budget ₹200...";
- quitButton.textContent="Quit";
+ document.getElementById("quitButton").textContent="Quit";
  addMessage("Hello! Welcome to BeautyBot 🌸\nI'm your beauty assistant. Ask me about our listed services, prices, budget options, working hours or appointments. If a service is not listed, I'll suggest related services that are available in our catalogue.");
  input.focus();
 }
 
-sendButton.addEventListener("click", sendMessage);
-clearButton.addEventListener("click", clearAllChat);
-quitButton.addEventListener("click", quitChat);
-input.addEventListener("keydown", e => {
- if (e.key === "Enter") { e.preventDefault(); sendMessage(); }
-});
+input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
 </script>
 </body>
 </html>
